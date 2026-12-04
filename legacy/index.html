@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypt Deck — ดันเจี้ยนครอว์เลอร์การ์ดผลัดตา</title>
+<style>
+  :root { --bg:#0f0d18; --panel:#1b1830; --line:#38305a; --text:#efeaff; --mute:#9d95c4; --hp:#e5484d; --mp:#4c8dff; --gold:#f5c04a; --good:#3dd68c;
+          --atk:#7a2630; --blk:#244a7a; --heal:#22604a; --uti:#5a3a80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% -20%, #2b2058, var(--bg) 62%); color:var(--text); font-family:system-ui,"Noto Sans Thai",sans-serif; min-height:100vh; }
+  main { max-width:980px; margin:0 auto; padding:12px; }
+  h1 { font-size:20px; margin:2px 0 8px; display:flex; gap:10px; align-items:baseline; } h1 small { color:var(--mute); font-weight:400; font-size:12px; }
+  .hud { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; margin-bottom:8px; }
+  .chip { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; }
+  .bar { height:9px; background:#0007; border-radius:99px; overflow:hidden; margin-top:4px; } .bar i { display:block; height:100%; transition:width .3s; }
+  .hpbar i { background:var(--hp); } .blk { color:#7fb2ff; }
+  .mana { display:flex; gap:4px; margin-top:4px; } .mana b { width:16px; height:16px; border-radius:50%; background:#26305a; border:1px solid #4c8dff55; } .mana b.on { background:var(--mp); box-shadow:0 0 6px var(--mp); }
+  .stage { display:grid; grid-template-columns:1fr 150px; gap:8px; }
+  .viewwrap { position:relative; border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#000; }
+  canvas#view { width:100%; display:block; image-rendering:pixelated; }
+  .viewwrap.hit { animation:shake .3s; }
+  .side { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  canvas#mini { width:132px; height:132px; background:#0b0a14; border:1px solid var(--line); border-radius:8px; }
+  .dpad { display:grid; grid-template-columns:repeat(3,44px); gap:4px; }
+  .dpad button { height:40px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:18px; cursor:pointer; } .dpad button:active { background:#2c2750; }
+  .hint { font-size:11px; color:var(--mute); text-align:center; line-height:1.5; }
+  .enemies { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:8px 0; }
+  .en { background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:8px; color:inherit; font:inherit; text-align:left; cursor:pointer; position:relative; }
+  .en.sel { border-color:var(--gold); } .en.dead { opacity:.3; filter:grayscale(1); cursor:default; }
+  .en .nm { font-weight:700; font-size:14px; } .en .it { margin-top:4px; font-size:13px; color:#ffd9a6; } .en .nums { font-size:11px; color:var(--mute); display:flex; justify-content:space-between; }
+  .pop { position:absolute; right:8px; top:4px; font-weight:800; animation:rise .9s forwards; pointer-events:none; color:#ff8a8f; }
+  .combo { margin:6px 0; font-size:13px; padding:6px 10px; border-radius:8px; background:#2a2147; border:1px dashed #6a58a8; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .combo b { color:var(--gold); }
+  .hand { display:flex; gap:8px; overflow-x:auto; padding:6px 2px 10px; }
+  .cardb { flex:0 0 118px; min-height:152px; border-radius:12px; border:2px solid #0006; padding:8px; color:var(--text); font:inherit; text-align:left; cursor:pointer; position:relative; display:flex; flex-direction:column; gap:4px; transition:transform .12s; }
+  .cardb:hover:not(:disabled) { transform:translateY(-6px); } .cardb:disabled { opacity:.4; cursor:not-allowed; }
+  .cardb.attack { background:linear-gradient(160deg,#a03545,var(--atk)); } .cardb.block { background:linear-gradient(160deg,#3768a8,var(--blk)); }
+  .cardb.heal { background:linear-gradient(160deg,#2f8a69,var(--heal)); } .cardb.utility { background:linear-gradient(160deg,#7d52b3,var(--uti)); }
+  .cardb.combo { outline:3px solid var(--gold); box-shadow:0 0 14px #f5c04a88; }
+  .cost { position:absolute; top:-8px; left:-8px; width:28px; height:28px; border-radius:50%; background:var(--mp); border:2px solid #fff; display:grid; place-items:center; font-weight:800; font-size:14px; }
+  .cardb .t { margin-top:12px; font-weight:700; font-size:14px; line-height:1.2; } .cardb .d { font-size:12px; opacity:.92; } .cardb .k { margin-top:auto; font-size:10px; opacity:.6; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .btn { background:var(--gold); color:#1b1500; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; } .btn.ghost { background:#2a2547; color:var(--text); border:1px solid var(--line); }
+  .piles { font-size:12px; color:var(--mute); }
+  #log { height:130px; overflow:auto; font-size:12.5px; line-height:1.6; display:flex; flex-direction:column-reverse; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:8px; }
+  #log .r { color:var(--gold); font-weight:700; } #log .g { color:var(--good); } #log .k { color:#ff8a8f; } #log .m { color:#ffd9a6; }
+  .overlay { position:fixed; inset:0; background:#000c; display:grid; place-items:center; padding:12px; z-index:5; }
+  .box { background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:18px; max-width:620px; width:100%; text-align:center; }
+  .box h2 { margin:0 0 4px; } .box p { color:var(--mute); margin:0 0 12px; font-size:13px; } .picks { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  details { margin-top:8px; font-size:13px; color:var(--mute); } summary { cursor:pointer; color:var(--text); font-weight:600; } pre { font-size:12px; line-height:1.5; overflow:auto; color:#c9c2ee; margin:8px 0 0; }
+  @keyframes shake { 20%,60% { transform:translateX(-6px); } 40%,80% { transform:translateX(6px); } }
+  @keyframes rise { to { transform:translateY(-20px); opacity:0; } }
+  @media (max-width:640px) { .stage { grid-template-columns:1fr; } .side { flex-direction:row; justify-content:space-around; } .hud { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🕯️ Crypt Deck <small>ดันเจี้ยนครอว์เลอร์ + การ์ดผลัดตา — ลงไปให้ถึงชั้น 3 แล้วล้มบอส</small></h1>
+
+  <div class="hud">
+    <div class="chip"><div class="row"><span>❤️ <b id="hpTxt"></b> <span class="blk" id="blkTxt"></span></span><span id="floorTxt"></span></div><div class="bar hpbar"><i id="hpBar"></i></div></div>
+    <div class="chip">มานา<div class="mana" id="mana"></div></div>
+    <div class="chip piles" id="piles"></div>
+  </div>
+
+  <div class="stage">
+    <div class="viewwrap" id="viewwrap"><canvas id="view" width="640" height="400"></canvas></div>
+    <div class="side">
+      <canvas id="mini" width="132" height="132"></canvas>
+      <div class="dpad">
+        <button data-k="q" title="หันซ้าย (Q)">↶</button><button data-k="w" title="เดินหน้า (W)">↑</button><button data-k="e" title="หันขวา (E)">↷</button>
+        <span></span><button data-k="s" title="ถอย (S)">↓</button><span></span>
+      </div>
+      <div class="hint">W/↑ เดิน · S/↓ ถอย<br>Q/E หันซ้าย/ขวา<br>ในการต่อสู้: 1–9 เล่นการ์ด · Space จบเทิร์น</div>
+    </div>
+  </div>
+
+  <div id="combatUI" hidden>
+    <div class="enemies" id="enemies"></div>
+    <div class="combo" id="combo"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><span class="piles" id="piles2"></span><button class="btn" id="endBtn">จบเทิร์น ⏎</button></div>
+  </div>
+
+  <div id="log"></div>
+
+  <details><summary>🧩 แผนผังคลาส (สำหรับอธิบายอาจารย์)</summary>
+<pre>Card (abstract) — play(ctx)                     [Polymorphism]
+ ├─ AttackCard → ExecuteCard, RecklessCard      (override damageFor()/play())
+ ├─ BlockCard / HealCard / DrawCard / ManaCard
+Combatant (abstract) — #hp, takeDamage()        [Encapsulation]
+ ├─ Player (Deck, ComboTracker)
+ └─ Enemy (abstract) → CaveBat, BoneSoldier, AcidSlime, StoneGargoyle
+Intent (abstract) → AttackIntent, BlockIntent, DrainIntent   [Strategy]
+MapEntity (abstract) → EnemyGroup, Chest, Fountain           (onEnter() ต่างกัน)
+Deck (#draw #hand #discard) · ComboTracker · Combat · DungeonMap · Run
+EventBus — Combat/Run emit() → UI subscribe                  [Observer]</pre></details>
+</main>
+<div id="modal"></div>
+
+<script>
+/* =====================================================================
+ *  CRYPT DECK — deck-building dungeon crawler (OOP domain logic, no DOM)
+ *
+ *  Card (abstract)         AttackCard ─ ExecuteCard / RecklessCard
+ *                          BlockCard / HealCard / DrawCard / ManaCard
+ *  Combatant (abstract)    Player  |  Enemy ─ CaveBat / BoneSoldier / AcidSlime / StoneGargoyle
+ *  Intent (abstract)       AttackIntent / BlockIntent / DrainIntent        (Strategy)
+ *  MapEntity (abstract)    EnemyGroup / Chest / Fountain                   (onEnter polymorphism)
+ *  Deck, ComboTracker, Combat, DungeonMap, Run  (+ EventBus = Observer)
+ * ===================================================================== */
+
+class Random {
+  #s;
+  constructor(seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0) { this.#s = seed >>> 0; }
+  next() { let t = (this.#s += 0x6D2B79F5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  int(a, b) { return a + Math.floor(this.next() * (b - a + 1)); }
+  chance(p) { return this.next() < p; }
+  pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+  shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+}
+class EventBus {
+  #fns = [];
+  on(fn) { this.#fns.push(fn); }
+  emit(e) { for (const f of this.#fns) f(e); }
+}
+
+/* ---------------- Cards ---------------- */
+class Card {
+  constructor(name, cost, type, target, text) {
+    if (new.target === Card) throw new TypeError('Card is abstract');
+    this.name = name; this.cost = cost; this.type = type; this.target = target; this.text = text;
+  }
+  get needsTarget() { return this.target === 'enemy'; }
+  play(ctx) { throw new Error('play() must be implemented'); } // ctx = {player, combat, target, mult}
+}
+class AttackCard extends Card {
+  constructor(name, cost, dmg, { pierce = false, all = false } = {}) {
+    super(name, cost, 'attack', all ? 'all' : 'enemy',
+      `ดาเมจ ${dmg}${all ? ' ทุกตัว' : ''}${pierce ? ' (ทะลุเกราะ)' : ''}`);
+    this.dmg = dmg; this.pierce = pierce; this.all = all;
+  }
+  damageFor(enemy) { return this.dmg; }                // hook ให้คลาสลูก override
+  play({ player, combat, target, mult }) {
+    const targets = this.all ? combat.livingEnemies : [target];
+    for (const t of targets) combat.dealDamage(player, t, Math.round(this.damageFor(t) * mult), { pierce: this.pierce });
+  }
+}
+class ExecuteCard extends AttackCard {                 // ศัตรูเลือดต่ำกว่าครึ่ง = ดาเมจ x2
+  constructor(name, cost, dmg) { super(name, cost, dmg); this.text = `ดาเมจ ${dmg} (x2 ถ้าศัตรู HP < 50%)`; }
+  damageFor(enemy) { return enemy.hp <= enemy.maxHp / 2 ? this.dmg * 2 : this.dmg; }
+}
+class RecklessCard extends AttackCard {                // เสีย HP ตัวเองเพื่อดาเมจแรง
+  constructor(name, cost, dmg, selfCost) { super(name, cost, dmg); this.selfCost = selfCost; this.text = `ดาเมจ ${dmg} แต่เสีย HP ${selfCost}`; }
+  play(ctx) { ctx.player.loseHp(this.selfCost); ctx.combat.emit({ type: 'selfHit', amount: this.selfCost }); super.play(ctx); }
+}
+class BlockCard extends Card {
+  constructor(name, cost, v) { super(name, cost, 'block', 'self', `ได้เกราะ ${v}`); this.v = v; }
+  play({ player, combat, mult }) { const n = Math.round(this.v * mult); player.gainBlock(n); combat.emit({ type: 'block', target: player, amount: n }); }
+}
+class HealCard extends Card {
+  constructor(name, cost, v) { super(name, cost, 'heal', 'self', `ฟื้น HP ${v}`); this.v = v; }
+  play({ player, combat, mult }) { const g = player.restoreHp(Math.round(this.v * mult)); combat.emit({ type: 'heal', target: player, amount: g }); }
+}
+class DrawCard extends Card {
+  constructor(name, cost, n) { super(name, cost, 'utility', 'self', `จั่วการ์ด ${n} ใบ`); this.n = n; }
+  play({ player, combat, mult }) { const d = player.deck.drawCards(Math.round(this.n * mult)); combat.emit({ type: 'draw', amount: d }); }
+}
+class ManaCard extends Card {
+  constructor(name, cost, n) { super(name, cost, 'utility', 'self', `ได้มานา ${n}`); this.n = n; }
+  play({ player, combat, mult }) { const n = Math.round(this.n * mult); player.mana = Math.min(9, player.mana + n); combat.emit({ type: 'mana', amount: n }); }
+}
+const CARD_DEFS = {
+  slash:    () => new AttackCard('ฟัน', 1, 6),
+  heavy:    () => new AttackCard('ฟันหนัก', 2, 11),
+  cleave:   () => new AttackCard('กวาดดาบ', 2, 5, { all: true }),
+  pierce:   () => new AttackCard('ธนูทะลุเกราะ', 3, 15, { pierce: true }),
+  whirl:    () => new AttackCard('พายุดาบ', 4, 10, { all: true }),
+  execute:  () => new ExecuteCard('ปลิดชีพ', 3, 12),
+  reckless: () => new RecklessCard('บ้าระห่ำ', 1, 12, 3),
+  guard:    () => new BlockCard('ตั้งการ์ด', 1, 6),
+  bulwark:  () => new BlockCard('กำแพงเหล็ก', 2, 13),
+  bandage:  () => new HealCard('ผ้าพันแผล', 1, 5),
+  potion:   () => new HealCard('ยาฟื้นพลัง', 2, 12),
+  insight:  () => new DrawCard('หยั่งรู้', 1, 2),
+  focus:    () => new DrawCard('จดจ่อ', 0, 1),
+  surge:    () => new ManaCard('พลังพุ่ง', 2, 2),
+};
+class CardLibrary {
+  static make(key) { return CARD_DEFS[key](); }
+  static starterDeck() { return ['slash', 'slash', 'slash', 'guard', 'guard', 'heavy', 'heavy', 'bulwark', 'bandage', 'focus'].map(CardLibrary.make); }
+  static rewardChoices(rng, n = 3) { return rng.shuffle(Object.keys(CARD_DEFS)).slice(0, n).map(CardLibrary.make); }
+}
+
+/* ---------------- Deck (encapsulated piles) ---------------- */
+class Deck {
+  #draw; #hand = []; #discard = []; #rng;
+  constructor(cards, rng) { this.#rng = rng; this.#draw = rng.shuffle([...cards]); }
+  get hand() { return [...this.#hand]; }
+  get drawCount() { return this.#draw.length; }
+  get discardCount() { return this.#discard.length; }
+  get size() { return this.#draw.length + this.#hand.length + this.#discard.length; }
+  drawCards(n) {
+    let got = 0;
+    while (got < n && this.#hand.length < 10) {
+      if (!this.#draw.length) { if (!this.#discard.length) break; this.#draw = this.#rng.shuffle(this.#discard); this.#discard = []; }
+      this.#hand.push(this.#draw.pop()); got++;
+    }
+    return got;
+  }
+  playAt(i) { const [c] = this.#hand.splice(i, 1); this.#discard.push(c); return c; }
+  discardHand() { this.#discard.push(...this.#hand); this.#hand = []; }
+  addCard(card) { this.#discard.push(card); }
+}
+
+/* ---------------- Combo ---------------- */
+class ComboTracker {
+  #last = null; #level = 0;
+  reset() { this.#last = null; this.#level = 0; }
+  get level() { return this.#level; }
+  get multiplier() { return 1 + 0.5 * this.#level; }
+  get nextCost() { return this.#last === null ? null : this.#last + 1; }
+  /** เล่นการ์ดค่า cost ต่อกันแบบ +1 พอดี = คอมโบ */
+  register(cost) {
+    const hit = this.#last !== null && cost === this.#last + 1;
+    this.#level = hit ? this.#level + 1 : 0;
+    this.#last = cost;
+    return hit;
+  }
+}
+
+/* ---------------- Combatants ---------------- */
+class Combatant {
+  #hp;
+  constructor(name, icon, maxHp) {
+    if (new.target === Combatant) throw new TypeError('Combatant is abstract');
+    this.name = name; this.icon = icon; this.maxHp = maxHp; this.#hp = maxHp; this.block = 0;
+  }
+  get hp() { return this.#hp; }
+  get alive() { return this.#hp > 0; }
+  gainBlock(n) { this.block += n; }
+  takeDamage(amount, { pierce = false } = {}) {
+    let a = Math.max(0, amount), absorbed = 0;
+    if (!pierce) { absorbed = Math.min(this.block, a); this.block -= absorbed; a -= absorbed; }
+    const dealt = Math.min(a, this.#hp); this.#hp -= dealt;
+    return { dealt, absorbed };
+  }
+  loseHp(n) { this.#hp = Math.max(1, this.#hp - n); }       // ไม่ฆ่าตัวตายเอง
+  restoreHp(n) { const g = Math.max(0, Math.min(n, this.maxHp - this.#hp)); this.#hp += g; return g; }
+}
+class Player extends Combatant {
+  constructor(rng) {
+    super('นักผจญภัย', '🧑‍🎤', 70);
+    this.maxMana = 4; this.mana = 4; this.combo = new ComboTracker();
+    this.deck = new Deck(CardLibrary.starterDeck(), rng);
+  }
+  startTurn() { this.block = 0; this.mana = this.maxMana; this.combo.reset(); this.deck.drawCards(5); }
+}
+
+class Intent {
+  constructor(icon, label, value) { if (new.target === Intent) throw new TypeError('Intent is abstract'); this.icon = icon; this.label = label; this.value = value; }
+  execute(enemy, combat) { throw new Error('execute() must be implemented'); }
+}
+class AttackIntent extends Intent {
+  constructor(v) { super('⚔️', `โจมตี ${v}`, v); }
+  execute(e, c) { c.dealDamage(e, c.player, this.value); }
+}
+class BlockIntent extends Intent {
+  constructor(v) { super('🛡️', `ตั้งรับ ${v}`, v); }
+  execute(e, c) { e.gainBlock(this.value); c.emit({ type: 'block', target: e, amount: this.value }); }
+}
+class DrainIntent extends Intent {
+  constructor(v) { super('🩸', `ดูดเลือด ${v}`, v); }
+  execute(e, c) { const dealt = c.dealDamage(e, c.player, this.value); const g = e.restoreHp(dealt); if (g) c.emit({ type: 'heal', target: e, amount: g }); }
+}
+
+class Enemy extends Combatant {
+  constructor(name, icon, hp) { super(name, icon, hp); if (new.target === Enemy) throw new TypeError('Enemy is abstract'); this.intent = null; }
+  chooseIntent(turn, rng) { throw new Error('chooseIntent() must be implemented'); }
+  act(combat) { this.block = 0; this.intent.execute(this, combat); }
+}
+class CaveBat extends Enemy {
+  constructor() { super('ค้างคาวถ้ำ', '🦇', 17); }
+  chooseIntent(t, rng) { this.intent = new AttackIntent(rng.pick([5, 7, 9])); }
+}
+class BoneSoldier extends Enemy {
+  constructor() { super('ทหารกระดูก', '💀', 34); }
+  chooseIntent(t) { this.intent = [new AttackIntent(9), new BlockIntent(8), new AttackIntent(13)][(t - 1) % 3]; }
+}
+class AcidSlime extends Enemy {
+  constructor() { super('สไลม์กรด', '🟢', 38); }
+  chooseIntent(t, rng) { this.intent = rng.pick([new DrainIntent(8), new AttackIntent(10), new BlockIntent(6)]); }
+}
+class StoneGargoyle extends Enemy {                       // บอส
+  constructor() { super('การ์กอยล์หิน', '🗿', 150); }
+  chooseIntent(t) { this.intent = [new AttackIntent(14), new BlockIntent(14), new AttackIntent(24), new DrainIntent(10)][(t - 1) % 4]; }
+}
+
+/* ---------------- Combat ---------------- */
+class Combat {
+  constructor(player, enemies, rng, bus) {
+    this.player = player; this.enemies = enemies; this.rng = rng; this.bus = bus;
+    this.turn = 1; this.result = null;
+  }
+  emit(e) { this.bus.emit(e); }
+  get livingEnemies() { return this.enemies.filter(e => e.alive); }
+  get isOver() { return this.result !== null; }
+  start() { this.emit({ type: 'combatStart', combat: this }); this.#beginTurn(); }
+  #beginTurn() {
+    this.player.startTurn();
+    for (const e of this.livingEnemies) e.chooseIntent(this.turn, this.rng);
+    this.emit({ type: 'turn', turn: this.turn });
+  }
+  dealDamage(source, target, amount, { pierce = false } = {}) {
+    const { dealt, absorbed } = target.takeDamage(amount, { pierce });
+    this.emit({ type: 'damage', source, target, amount: dealt, absorbed });
+    if (!target.alive) this.emit({ type: 'death', target });
+    return dealt;
+  }
+  playCard(index, target = null) {
+    if (this.isOver) throw new Error('การต่อสู้จบแล้ว');
+    const p = this.player, card = p.deck.hand[index];
+    if (!card) throw new Error('ไม่มีการ์ดใบนี้');
+    if (card.cost > p.mana) throw new Error('มานาไม่พอ');
+    let t = null;
+    if (card.needsTarget) { t = target && target.alive && this.enemies.includes(target) ? target : this.livingEnemies[0]; }
+    p.mana -= card.cost;
+    const hit = p.combo.register(card.cost);
+    if (hit) p.mana = Math.min(9, p.mana + 1);            // คอมโบคืนมานา 1
+    p.deck.playAt(index);
+    this.emit({ type: 'play', card, combo: p.combo.level, hit, mult: p.combo.multiplier });
+    card.play({ player: p, combat: this, target: t, mult: p.combo.multiplier });
+    this.#check();
+  }
+  endTurn() {
+    if (this.isOver) return;
+    this.player.deck.discardHand();
+    for (const e of this.livingEnemies) {
+      this.emit({ type: 'enemyAct', enemy: e });
+      e.act(this);
+      if (this.#check()) return;
+    }
+    this.turn++; this.#beginTurn();
+  }
+  #check() {
+    if (this.result) return true;
+    if (!this.player.alive) this.result = 'lost';
+    else if (!this.livingEnemies.length) this.result = 'won';
+    if (this.result) this.emit({ type: 'combatEnd', result: this.result });
+    return this.isOver;
+  }
+}
+
+/* ---------------- Map & entities ---------------- */
+class MapEntity {
+  constructor(icon) { if (new.target === MapEntity) throw new TypeError('MapEntity is abstract'); this.icon = icon; }
+  onEnter(run) { throw new Error('onEnter() must be implemented'); }
+}
+class EnemyGroup extends MapEntity {
+  constructor(enemies) { super(enemies[0].icon); this.enemies = enemies; }
+  onEnter(run) { run.startCombat(this); }
+  static random(rng, floor) {
+    const pool = floor === 1 ? [CaveBat, CaveBat, BoneSoldier] : [CaveBat, BoneSoldier, AcidSlime, AcidSlime];
+    const n = rng.chance(0.5 + floor * 0.1) ? 2 : 1;
+    return new EnemyGroup(Array.from({ length: n }, () => new (rng.pick(pool))()));
+  }
+}
+class Chest extends MapEntity { constructor() { super('🧰'); } onEnter(run) { run.offerReward('chest'); } }
+class Fountain extends MapEntity {
+  constructor() { super('⛲'); }
+  onEnter(run) { const g = run.player.restoreHp(20); run.emit({ type: 'heal', target: run.player, amount: g, source: 'fountain' }); run.removeEntity(); }
+}
+
+class DungeonMap {
+  static DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];     // N E S W
+  constructor(w, h) {
+    this.w = w; this.h = h; this.grid = Array.from({ length: h }, () => Array(w).fill(1));
+    this.entities = new Map(); this.seen = new Set(); this.start = { x: 1, y: 1 }; this.exit = null;
+  }
+  isWall(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h || this.grid[y][x] === 1; }
+  key(x, y) { return x + ',' + y; }
+  entityAt(x, y) { return this.entities.get(this.key(x, y)) || null; }
+  place(x, y, ent) { this.entities.set(this.key(x, y), ent); }
+  remove(x, y) { this.entities.delete(this.key(x, y)); }
+  markSeen(x, y) { if (!this.isWall(x, y) || true) this.seen.add(this.key(x, y)); }
+  floors() { const r = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.isWall(x, y)) r.push({ x, y }); return r; }
+
+  static generate(rng, floor, size = 11) {
+    const m = new DungeonMap(size, size);
+    // recursive backtracker บนช่องคี่
+    const stack = [[1, 1]]; m.grid[1][1] = 0;
+    while (stack.length) {
+      const [cx, cy] = stack[stack.length - 1];
+      const opts = DungeonMap.DIRS.map(([dx, dy]) => [cx + dx * 2, cy + dy * 2, dx, dy])
+        .filter(([nx, ny]) => nx > 0 && ny > 0 && nx < size - 1 && ny < size - 1 && m.grid[ny][nx] === 1);
+      if (!opts.length) { stack.pop(); continue; }
+      const [nx, ny, dx, dy] = rng.pick(opts);
+      m.grid[cy + dy][cx + dx] = 0; m.grid[ny][nx] = 0; stack.push([nx, ny]);
+    }
+    for (let i = 0; i < 7; i++) {                           // ทุบกำแพงเพิ่มให้มีทางวน
+      const x = rng.int(1, size - 2), y = rng.int(1, size - 2);
+      if (m.grid[y][x] === 1 && ((x % 2 === 1) !== (y % 2 === 1))) m.grid[y][x] = 0;
+    }
+    // BFS หาจุดไกลสุดเป็นบันได
+    const dist = new Map([[m.key(1, 1), 0]]), q = [[1, 1]]; let far = [1, 1];
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const [dx, dy] of DungeonMap.DIRS) {
+        const nx = x + dx, ny = y + dy;
+        if (!m.isWall(nx, ny) && !dist.has(m.key(nx, ny))) { dist.set(m.key(nx, ny), dist.get(m.key(x, y)) + 1); q.push([nx, ny]); if (dist.get(m.key(nx, ny)) > dist.get(m.key(far[0], far[1]))) far = [nx, ny]; }
+      }
+    }
+    m.exit = { x: far[0], y: far[1] };
+    if (floor === 3) m.place(m.exit.x, m.exit.y, new EnemyGroup([new StoneGargoyle()]));
+    const free = rng.shuffle(m.floors().filter(p => (p.x + p.y > 4) && !(p.x === m.exit.x && p.y === m.exit.y)));
+    const enemyN = 3 + floor;
+    for (let i = 0; i < enemyN && free.length; i++) { const p = free.pop(); m.place(p.x, p.y, EnemyGroup.random(rng, floor)); }
+    for (let i = 0; i < 2 && free.length; i++) { const p = free.pop(); m.place(p.x, p.y, new Chest()); }
+    if (free.length) { const p = free.pop(); m.place(p.x, p.y, new Fountain()); }
+    return m;
+  }
+}
+
+/* ---------------- Run (state machine) ---------------- */
+class Run {
+  static MAX_FLOOR = 3;
+  constructor({ rng = new Random() } = {}) {
+    this.rng = rng; this.bus = new EventBus(); this.player = new Player(rng);
+    this.floor = 1; this.dir = 1; this.mode = 'explore'; this.combat = null; this.rewardChoices = []; this.rewardSource = null;
+    this.#loadFloor();
+  }
+  on(fn) { this.bus.on(fn); } emit(e) { this.bus.emit(e); }
+  #loadFloor() {
+    this.map = DungeonMap.generate(this.rng, this.floor);
+    this.x = this.map.start.x; this.y = this.map.start.y; this.dir = 1;
+    this.map.markSeen(this.x, this.y);
+    this.emit({ type: 'floor', floor: this.floor });
+  }
+  get facing() { return DungeonMap.DIRS[this.dir]; }
+  removeEntity() { this.map.remove(this.x, this.y); }
+
+  turn(delta) { if (this.mode !== 'explore') return; this.dir = (this.dir + (delta > 0 ? 1 : 3)) % 4; }
+  move(sign) { // +1 เดินหน้า / -1 ถอยหลัง
+    if (this.mode !== 'explore') return false;
+    const [dx, dy] = this.facing, nx = this.x + dx * sign, ny = this.y + dy * sign;
+    if (this.map.isWall(nx, ny)) { this.emit({ type: 'bump' }); return false; }
+    this.x = nx; this.y = ny; this.map.markSeen(nx, ny);
+    for (const [ax, ay] of DungeonMap.DIRS) this.map.markSeen(nx + ax, ny + ay);
+    const ent = this.map.entityAt(nx, ny);
+    if (ent) ent.onEnter(this); else this.#checkExit();
+    return true;
+  }
+  startCombat(group) {
+    this.mode = 'combat'; this.group = group;
+    this.combat = new Combat(this.player, group.enemies, this.rng, this.bus);
+    this.combat.start();
+  }
+  playCard(i, target) { this.#combatStep(() => this.combat.playCard(i, target)); }
+  endTurn() { this.#combatStep(() => this.combat.endTurn()); }
+  #combatStep(fn) {
+    if (this.mode !== 'combat') throw new Error('ไม่ได้อยู่ในการต่อสู้');
+    fn();
+    if (this.combat.result === 'lost') this.mode = 'lost';
+    else if (this.combat.result === 'won') {
+      this.removeEntity();
+      const g = this.player.restoreHp(4); this.emit({ type: 'heal', target: this.player, amount: g, source: 'victory' });
+      this.offerReward('combat');
+    }
+  }
+  offerReward(source) {
+    this.mode = 'reward'; this.rewardSource = source;
+    this.rewardChoices = CardLibrary.rewardChoices(this.rng, 3);
+    if (source === 'chest') this.removeEntity();
+    this.emit({ type: 'reward', source });
+  }
+  pickReward(i) {            // i = null → ข้าม
+    if (this.mode !== 'reward') throw new Error('ไม่ได้อยู่ในหน้ารางวัล');
+    if (i !== null) this.player.deck.addCard(this.rewardChoices[i]);
+    this.rewardChoices = []; this.mode = 'explore'; this.combat = null;
+    this.#checkExit();
+  }
+  #checkExit() {
+    if (this.mode !== 'explore' || this.map.entityAt(this.x, this.y)) return;
+    if (this.x !== this.map.exit.x || this.y !== this.map.exit.y) return;
+    if (this.floor >= Run.MAX_FLOOR) { this.mode = 'won'; this.emit({ type: 'victory' }); return; }
+    this.floor++; this.player.restoreHp(10); this.#loadFloor();
+  }
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { Random, EventBus, Card, AttackCard, ExecuteCard, RecklessCard, BlockCard, HealCard, DrawCard, ManaCard, CardLibrary,
+    Deck, ComboTracker, Combatant, Player, Intent, AttackIntent, BlockIntent, DrainIntent, Enemy, CaveBat, BoneSoldier, AcidSlime,
+    StoneGargoyle, Combat, MapEntity, EnemyGroup, Chest, Fountain, DungeonMap, Run };
+}
+
+
+/* ===================== UI layer ===================== */
+const $ = id => document.getElementById(id);
+const cv = $('view'), g = cv.getContext('2d'), mini = $('mini'), mg = mini.getContext('2d');
+let run, selected = null, logLines = [], pops = new Map(), shake = false, anim = 0;
+
+function handle(e) {
+  const add = (t, c = '') => logLines.push({ t, c });
+  switch (e.type) {
+    case 'floor': add(`⬇️ ลงสู่ชั้นที่ ${e.floor}`, 'r'); break;
+    case 'combatStart': add('⚔️ เข้าสู่การต่อสู้!', 'r'); selected = null; break;
+    case 'turn': add(`— เทิร์น ${e.turn} —`, 'r'); break;
+    case 'play': add(`🃏 ${e.card.name}${e.hit ? ` ✨คอมโบ x${e.mult}` : ''}`, e.hit ? 'm' : ''); break;
+    case 'enemyAct': add(`${e.enemy.icon} ${e.enemy.name}: ${e.enemy.intent.label}`, 'm'); break;
+    case 'damage':
+      add(`　${e.target.name} ${e.amount ? 'เสีย ' + e.amount + ' HP' : 'กันได้หมด'}${e.absorbed ? ` (เกรากัน ${e.absorbed})` : ''}`, e.target === run.player ? 'k' : '');
+      pops.set(e.target, '-' + e.amount); if (e.target === run.player) shake = true; break;
+    case 'block': add(`　🛡️ ${e.target.name} ได้เกราะ ${e.amount}`); break;
+    case 'heal': add(`　💚 ${e.target.name} ฟื้น ${e.amount} HP`, 'g'); break;
+    case 'draw': add(`　จั่วเพิ่ม ${e.amount} ใบ`); break;
+    case 'mana': add(`　ได้มานา +${e.amount}`); break;
+    case 'selfHit': add(`　🩸 เสีย HP ${e.amount} จากการบ้าระห่ำ`, 'k'); break;
+    case 'death': add(`　💀 ${e.target.name} ล้มลง`, 'k'); break;
+    case 'reward': add(e.source === 'chest' ? '🧰 เปิดหีบ!' : '🏆 ชนะ! เลือกรางวัล', 'r'); break;
+    case 'bump': add('ชนกำแพง'); break;
+    case 'victory': add('🎉 ล้มบอสสำเร็จ!', 'r'); break;
+  }
+}
+
+function newRun() {
+  run = new Run(); run.on(handle); logLines = []; selected = null; pops.clear();
+  handle({ type: 'floor', floor: 1 }); render();
+}
+
+/* ---------- first-person view (Wizardry-style) ---------- */
+const K = 0.62;
+function drawView() {
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, m = run.map;
+  const sky = g.createLinearGradient(0, 0, 0, cy); sky.addColorStop(0, '#07060d'); sky.addColorStop(1, '#1c1730');
+  g.fillStyle = sky; g.fillRect(0, 0, W, cy);
+  const fl = g.createLinearGradient(0, cy, 0, H); fl.addColorStop(0, '#1d1830'); fl.addColorStop(1, '#3a3050');
+  g.fillStyle = fl; g.fillRect(0, cy, W, cy);
+  const P = d => ({ w: cx * Math.pow(K, d), h: cy * Math.pow(K, d) });
+  const [dx, dy] = DungeonMap.DIRS[run.dir], [lx, ly] = DungeonMap.DIRS[(run.dir + 3) % 4], [rx, ry] = DungeonMap.DIRS[(run.dir + 1) % 4];
+  let maxD = 0; while (maxD < 7 && !m.isWall(run.x + dx * (maxD + 1), run.y + dy * (maxD + 1))) maxD++;
+  const col = (d, k = 1) => { const b = Math.max(0.12, 1 - d * 0.16) * k; return `rgb(${Math.round(104 * b)},${Math.round(94 * b)},${Math.round(136 * b)})`; };
+  const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = '#0006'; g.lineWidth = 1.5; g.stroke(); };
+  for (let d = maxD; d >= 0; d--) {
+    const tx = run.x + dx * d, ty = run.y + dy * d, n = P(d), f = P(d + 1);
+    m.markSeen(tx, ty);
+    if (d === maxD) {
+      poly([[cx - f.w, cy - f.h], [cx + f.w, cy - f.h], [cx + f.w, cy + f.h], [cx - f.w, cy + f.h]], col(d + 1, 0.9));
+      g.strokeStyle = '#0004'; for (let i = 1; i < 4; i++) { const y = cy - f.h + (f.h * 2 * i) / 4; g.beginPath(); g.moveTo(cx - f.w, y); g.lineTo(cx + f.w, y); g.stroke(); }
+    }
+    if (m.isWall(tx + lx, ty + ly)) poly([[cx - n.w, cy - n.h], [cx - f.w, cy - f.h], [cx - f.w, cy + f.h], [cx - n.w, cy + n.h]], col(d + 0.5, 0.78));
+    if (m.isWall(tx + rx, ty + ry)) poly([[cx + n.w, cy - n.h], [cx + f.w, cy - f.h], [cx + f.w, cy + f.h], [cx + n.w, cy + n.h]], col(d + 0.5, 0.78));
+    const ent = m.entityAt(tx, ty), isExit = tx === m.exit.x && ty === m.exit.y;
+    if (d > 0 && (ent || isExit)) {
+      const mid = P(d + 0.5), size = mid.h * 0.95, y = cy + mid.h * 0.42;
+      g.save(); g.globalAlpha = Math.max(0.35, 1 - d * 0.14);
+      g.fillStyle = '#0008'; g.beginPath(); g.ellipse(cx, y + size * 0.05, size * 0.5, size * 0.12, 0, 0, 7); g.fill();
+      g.font = `${size}px serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillText(ent ? ent.icon : '🪜', cx, y + size * 0.05); g.restore();
+    }
+  }
+  if (run.mode === 'combat') {                       // ศัตรูตัวใหญ่หน้าจอ
+    const en = run.combat.enemies, bob = Math.sin(anim / 12) * 5;
+    en.forEach((e, i) => {
+      const x = cx + (i - (en.length - 1) / 2) * 170, s = 120;
+      g.save(); g.globalAlpha = e.alive ? 1 : 0.15; g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#0007'; g.beginPath(); g.ellipse(x, cy + 90, 60, 12, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.fillText(e.icon, x, cy + 20 + (i % 2 ? -bob : bob)); g.restore();
+    });
+  }
+  const vg = g.createRadialGradient(cx, cy, H * 0.3, cx, cy, W * 0.62); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000b'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+function drawMini() {
+  const m = run.map, s = 12; mg.clearRect(0, 0, 132, 132);
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const seen = m.seen.has(m.key(x, y));
+    if (!m.isWall(x, y) && seen) { mg.fillStyle = '#3d3562'; mg.fillRect(x * s, y * s, s - 1, s - 1); }
+    else if (m.isWall(x, y) && DungeonMap.DIRS.some(([a, b]) => m.seen.has(m.key(x + a, y + b)))) { mg.fillStyle = '#17142a'; mg.fillRect(x * s, y * s, s - 1, s - 1); }
+  }
+  mg.font = '10px serif'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
+  for (const [k, ent] of m.entities) { if (!m.seen.has(k)) continue; const [x, y] = k.split(',').map(Number); mg.fillText(ent.icon, x * s + 6, y * s + 6); }
+  if (m.seen.has(m.key(m.exit.x, m.exit.y)) && !m.entityAt(m.exit.x, m.exit.y)) mg.fillText('🪜', m.exit.x * s + 6, m.exit.y * s + 6);
+  mg.save(); mg.translate(run.x * s + 6, run.y * s + 6); mg.rotate(run.dir * Math.PI / 2);
+  mg.fillStyle = '#f5c04a'; mg.beginPath(); mg.moveTo(0, -5); mg.lineTo(4, 4); mg.lineTo(-4, 4); mg.fill(); mg.restore();
+}
+
+/* ---------- HUD & combat UI ---------- */
+function renderHud() {
+  const p = run.player;
+  $('hpTxt').textContent = `${p.hp}/${p.maxHp}`; $('hpBar').style.width = p.hp / p.maxHp * 100 + '%';
+  $('blkTxt').textContent = p.block ? `🛡️${p.block}` : '';
+  $('floorTxt').textContent = `ชั้น ${run.floor}/${Run.MAX_FLOOR}`;
+  $('mana').innerHTML = Array.from({ length: Math.max(p.maxMana, p.mana) }, (_, i) => `<b class="${i < p.mana ? 'on' : ''}"></b>`).join('') + `<span style="margin-left:6px;font-size:12px">${p.mana}</span>`;
+  const d = p.deck; $('piles').textContent = `สำรับ ${d.size} ใบ · กอง ${d.drawCount} · ทิ้ง ${d.discardCount}`;
+}
+function renderCombat() {
+  const c = run.combat, p = run.player; $('combatUI').hidden = run.mode !== 'combat';
+  if (run.mode !== 'combat') return;
+  if (!selected || !selected.alive) selected = c.livingEnemies[0] || null;
+  $('enemies').innerHTML = '';
+  c.enemies.forEach(e => {
+    const b = document.createElement('button'); b.className = 'en' + (e === selected ? ' sel' : '') + (e.alive ? '' : ' dead');
+    b.innerHTML = `<div class="nm">${e.icon} ${e.name}</div><div class="bar hpbar"><i style="width:${e.hp / e.maxHp * 100}%"></i></div>
+      <div class="nums"><span>${e.hp}/${e.maxHp}</span><span class="blk">${e.block ? '🛡️' + e.block : ''}</span></div>
+      <div class="it">${e.alive && e.intent ? e.intent.icon + ' ' + e.intent.label : '—'}</div>${pops.has(e) ? `<div class="pop">${pops.get(e)}</div>` : ''}`;
+    b.onclick = () => { if (e.alive) { selected = e; render(); } }; $('enemies').appendChild(b);
+  });
+  const nc = p.combo.nextCost;
+  $('combo').innerHTML = `<span>คอมโบ <b>x${p.combo.multiplier}</b> (ระดับ ${p.combo.level})</span><span>${nc === null ? 'เล่นการ์ดใบแรก — แล้วเล่นใบที่ cost +1 พอดีเพื่อต่อคอมโบ (คืนมานา 1)' : `เล่นการ์ด cost <b>${nc}</b> เพื่อต่อคอมโบ`}</span>`;
+  $('hand').innerHTML = '';
+  p.deck.hand.forEach((card, i) => {
+    const b = document.createElement('button');
+    b.className = `cardb ${card.type}` + (card.cost === nc ? ' combo' : ''); b.disabled = card.cost > p.mana;
+    b.innerHTML = `<span class="cost">${card.cost}</span><div class="t">${card.name}</div><div class="d">${card.text}</div><div class="k">[${i + 1}]${card.needsTarget ? ' เป้า: ' + (selected ? selected.name : '') : ''}</div>`;
+    b.onclick = () => play(i); $('hand').appendChild(b);
+  });
+  $('piles2').textContent = `กองจั่ว ${p.deck.drawCount} · กองทิ้ง ${p.deck.discardCount}`;
+}
+function renderModal() {
+  const el = $('modal'); el.innerHTML = '';
+  if (run.mode === 'reward') {
+    el.innerHTML = `<div class="overlay"><div class="box"><h2>${run.rewardSource === 'chest' ? '🧰 ของในหีบ' : '🏆 ชนะการต่อสู้'}</h2><p>เลือกการ์ด 1 ใบเข้าสำรับ (หรือข้าม)</p><div class="picks" id="picks"></div><button class="btn ghost" id="skip">ข้าม</button></div></div>`;
+    run.rewardChoices.forEach((card, i) => {
+      const b = document.createElement('button'); b.className = `cardb ${card.type}`; b.style.flex = '0 0 130px';
+      b.innerHTML = `<span class="cost">${card.cost}</span><div class="t">${card.name}</div><div class="d">${card.text}</div>`;
+      b.onclick = () => { run.pickReward(i); render(); }; $('picks').appendChild(b);
+    });
+    $('skip').onclick = () => { run.pickReward(null); render(); };
+  } else if (run.mode === 'won' || run.mode === 'lost') {
+    const w = run.mode === 'won';
+    el.innerHTML = `<div class="overlay"><div class="box"><h2>${w ? '🎉 ชนะแล้ว!' : '☠️ คุณล้มลงในดันเจี้ยน'}</h2><p>${w ? 'คุณล้มการ์กอยล์หินและพิชิตชั้นที่ 3' : `ไปถึงชั้น ${run.floor} · สำรับ ${run.player.deck.size} ใบ`}</p><button class="btn" id="again">เล่นใหม่</button></div></div>`;
+    $('again').onclick = newRun;
+  }
+}
+function render() {
+  drawView(); drawMini(); renderHud(); renderCombat(); renderModal();
+  $('log').innerHTML = logLines.slice(-70).reverse().map(l => `<div class="${l.c}">${l.t}</div>`).join('');
+  if (shake) { const w = $('viewwrap'); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); shake = false; }
+  pops.clear();
+}
+function play(i) { try { run.playCard(i, selected); } catch (e) { logLines.push({ t: '⚠️ ' + e.message, c: '' }); } render(); }
+function endTurn() { try { run.endTurn(); } catch (e) { logLines.push({ t: '⚠️ ' + e.message, c: '' }); } render(); }
+function act(k) {
+  if (run.mode === 'explore') { if (k === 'w') run.move(1); else if (k === 's') run.move(-1); else if (k === 'q') run.turn(-1); else if (k === 'e') run.turn(1); render(); }
+  else if (run.mode === 'combat') {
+    if (k === ' ' || k === 'Enter') endTurn(); else if (/^[1-9]$/.test(k)) { const i = +k - 1; if (run.player.deck.hand[i]) play(i); }
+  }
+}
+$('endBtn').onclick = endTurn;
+document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(b.dataset.k));
+addEventListener('keydown', ev => {
+  const map = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'q', ArrowRight: 'e', w: 'w', s: 's', q: 'q', e: 'e', W: 'w', S: 's', Q: 'q', E: 'e' };
+  const k = (run && run.mode === 'explore' && map[ev.key]) || ev.key;
+  if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) ev.preventDefault();
+  act(k);
+});
+setInterval(() => { anim++; if (run && run.mode === 'combat') drawView(); }, 60);
+newRun();
+</script>
+</body>
+</html>

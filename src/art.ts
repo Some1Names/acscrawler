@@ -1,0 +1,78 @@
+/* Original vector art. Sprites are drawn on the corridor canvas; icons are used on cards. */
+const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" stroke-linejoin="round" stroke-linecap="round"><defs>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#efe2c4"/><stop offset="1" stop-color="#84745c"/></linearGradient>
+<linearGradient id="s" x2="0.6" y2="1"><stop stop-color="#a09a8c"/><stop offset="1" stop-color="#37332f"/></linearGradient>
+<linearGradient id="g" x2="0" y2="1"><stop stop-color="#b9d860"/><stop offset="1" stop-color="#3c5a1c"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#6b4154"/><stop offset="1" stop-color="#2a1722"/></linearGradient>
+<linearGradient id="o" x2="0" y2="1"><stop stop-color="#9a6234"/><stop offset="1" stop-color="#4a2a16"/></linearGradient>
+<linearGradient id="m" x2="0" y2="1"><stop stop-color="#f3c469"/><stop offset="1" stop-color="#8a5a20"/></linearGradient>
+<radialGradient id="e"><stop stop-color="#fff3b0"/><stop offset=".45" stop-color="#ff9a2e"/><stop offset="1" stop-color="#ff5a14" stop-opacity="0"/></radialGradient>
+</defs><g stroke="#120d0b" stroke-width="4">${body}</g></svg>`;
+
+export const SPRITES = {
+  bug: svg(`<path d="M62 92 28 70 14 78m46 38H22l-10 14m54 12-26 18-4 18M138 92l34-22 14 8m-46 38h38l10 14m-54 12 26 18 4 18" fill="none" stroke-width="9"/><path d="m82 40-14-24-16 4m66 20 14-24 16 4" fill="none" stroke-width="6"/><path fill="#b02f3c" d="M100 58c44 0 56 34 52 72-4 36-24 54-52 54s-48-18-52-54c-4-38 8-72 52-72z"/><path fill="#e0524f" stroke="none" d="M94 66c-30 4-40 30-37 60 4-28 14-48 37-60z"/><path d="M100 66v116"/><g fill="#2a1420" stroke="none"><circle cx="74" cy="106" r="11"/><circle cx="128" cy="104" r="11"/><circle cx="72" cy="144" r="9"/><circle cx="130" cy="144" r="9"/></g><path fill="#34303f" d="M64 62q0-32 36-32t36 32q-16 14-36 14T64 62z"/><circle cx="84" cy="54" r="13" fill="#fff"/><circle cx="116" cy="54" r="13" fill="#fff"/><path d="m78 48 12 12m0-12L78 60m32-12 12 12m0-12-12 12" stroke="#d4302c"/><path d="M90 108 74 124l16 16m20-32 16 16-16 16" stroke="#fff6dc" stroke-width="6" fill="none"/>`),
+  ghost: svg(`<path fill="#d9e6f2" d="M40 176V92q0-74 60-74t60 74v84l-18-14-16 18-26-16-26 16-16-18z"/><path fill="#51658c" d="M46 170V96q0-72 54-72t54 72v74l-14-10-14 16-26-14-26 14-14-16z" opacity=".92"/><path fill="#e9f2f8" d="M64 92q0-42 36-42t36 42-36 38-36-38z"/><path fill="#1d2433" stroke="none" d="M76 88q10-12 20 0-10 14-20 0zm28 0q10-12 20 0-10 14-20 0z"/><path d="M88 112q12-6 24 0M74 76l18-2m16 0 18 2" fill="none"/><path d="M86 130v22m28-22v22" stroke="#fff6dc"/><path fill="#51658c" d="M140 118q28 2 26 26l-16 8-20-14zM60 118q-28 2-26 26l16 8 20-14z"/><path fill="#1d2433" d="m82 138 42-4 4 30-42 4z"/><path fill="#8ee0f2" stroke="none" d="m87 142 34-3 3 21-34 3z"/><path d="m96 150 6 5 12-10" stroke="#1d2433" fill="none"/>`),
+  clock: svg(`<path d="m58 154-18 30m102-30 18 30" stroke-width="13"/><path fill="#c9402f" d="M30 70Q16 24 60 26l26 14zM170 70q14-46-30-44l-26 14z"/><path fill="url(#m)" d="M92 18h16v18H92z"/><path fill="#7a1f2a" d="M50 46 40 8l30 24zm100 0 10-38-30 24z"/><circle cx="100" cy="104" r="68" fill="#c9402f"/><circle cx="100" cy="104" r="54" fill="#fbf6e6"/><path d="M100 56v8m0 80v8m-48-48h8m80 0h8" stroke-width="6"/><path d="m70 78 20 10m40-10-20 10" stroke-width="7"/><circle cx="84" cy="97" r="9" fill="#e2502c"/><circle cx="116" cy="97" r="9" fill="#e2502c"/><circle cx="84" cy="97" r="3"/><circle cx="116" cy="97" r="3"/><path fill="#3a1018" d="M70 116h60q-4 28-30 28t-30-28z"/><path fill="#fff" stroke-width="2.5" d="m72 116 8 12 8-12 12 12 12-12 8 12 8-12z"/><path d="M32 108q-22 4-24 28m160-28q22 4 24 28" fill="none" stroke-width="8"/>`),
+  exam: svg(`<path d="M42 108 14 84m144 24 28-24M72 178v14m56-14v14" stroke-width="12"/><path fill="#ffd75e" d="m6 40 12-6 14 62-12 6z"/><path fill="#f6cfa0" d="m6 40 12-6-2-22z"/><path fill="#ffd75e" d="m194 40-12-6-14 62 12 6z"/><path fill="#f6cfa0" d="m194 40-12-6 2-22z"/><path fill="#b9b39e" d="M48 24h116v158H48z"/><path fill="#fbf6e6" d="m38 18 112-6 10 8v158l-14-8-14 10-18-9-18 9-18-9-18 9-22-8z"/><path d="M52 34h44m-44 12h30m-30 104h90m-90 12h70" stroke="#9aa6b2" stroke-width="3"/><circle cx="130" cy="38" r="20" fill="none" stroke="#d4302c" stroke-width="5"/><path d="M124 50V28h14m-14 10h10" stroke="#d4302c" stroke-width="6" fill="none"/><path d="m56 64 30 14m58-14-30 14" stroke-width="9"/><circle cx="74" cy="84" r="14" fill="url(#e)"/><circle cx="126" cy="84" r="14" fill="url(#e)"/><circle cx="74" cy="84" r="4"/><circle cx="126" cy="84" r="4"/><path fill="#5a1420" d="M54 106h92q-2 36-46 36t-46-36z"/><path fill="#fff" stroke-width="2.5" d="m56 106 10 16 10-16 12 16 12-16 12 16 12-16 10 16 10-16zM72 136l8-12 10 16 10-16 10 16 10-16 8 12z"/>`),
+  locker: svg(`<path fill="#26466e" d="M46 12h108v176H46z"/><path fill="#4a7db5" d="M54 20h92v160H54z"/><path d="M74 36h52M74 48h52M74 60h52M74 152h52m-52 12h52" stroke="#1d3554" stroke-width="5"/><path fill="#ffd75e" d="M68 76h64v22H68z"/><path d="M84 88h32"/><path fill="url(#m)" d="M120 108h18v32h-18z"/><circle cx="129" cy="122" r="4" fill="#120d0b"/>`),
+  coffee: svg(`<path fill="#3a2c2a" d="M42 10h116v178H42z"/><path fill="#1f8a80" d="M50 18h100v42H50z"/><path d="M84 30h26v10q0 10-13 10T84 40zm26 2q12 0 8 10h-9M92 24v-2m8 2v-2" fill="none" stroke="#fff6dc"/><path fill="#17110f" d="M56 70h88v78H56z"/><path fill="#8a8f92" d="M84 70h32v16H84z"/><path d="M100 88v20" stroke="#8a5a30" stroke-width="5"/><path fill="#fbf6e6" d="M82 108h36l-5 34H87z"/><path fill="#f2762e" d="M84 118h32l-2 12H86z"/><path fill="#5cc8c0" stroke="none" d="M128 78h10v8h-10z"/><path fill="#6b6f72" d="M56 148h88v14H56z"/><path d="M62 176h76" stroke="#6b6f72"/>`),
+  stairs: svg(`<path fill="#6f7a78" d="M22 10h156v180H22z"/><path fill="#0f1c1a" d="M40 46h120v144H40z"/><path fill="#1f8a4c" d="M60 14h80v26H60z"/><path d="m88 32 12-12 12 12m-12-10v14" stroke="#fff" stroke-width="5" fill="none"/><path fill="#c7cbc4" d="M44 172h112v18H44z"/><path fill="#a7aea8" d="M52 154h96v18H52z"/><path fill="#87908b" d="M60 138h80v16H60z"/><path fill="#68726e" d="M68 124h64v14H68z"/><path fill="#4d5754" d="M76 112h48v12H76z"/><path fill="#ffe9a8" stroke="none" opacity=".28" d="M40 46h120l-30 66H70z"/><path d="M48 160 78 88m74 72-30-72" stroke="#f2762e" stroke-width="6"/>`),
+  student: svg(`<path fill="#2f74c0" d="M22 200q4-52 48-56h60q44 4 48 56z"/><path fill="#fbf6e6" d="m76 144 24 30 24-30v-18H76z"/><path fill="#ff7a3c" d="m92 160 8-8 8 8-4 36h-8z"/><path fill="#f0b98a" d="M60 66h80v44q-4 34-40 36-36-2-40-36z"/><path fill="#f0b98a" d="M52 84h10v24H52zm86 0h10v24h-10z"/><path fill="#3a2430" d="M50 88q-8-64 50-68 60 4 50 68l-12-8-6-24q-34 12-60-2l-10 26z"/><path fill="#fff" d="M70 84h22v18H70zm38 0h22v18h-22z"/><path d="M92 92h16" /><path d="M82 88v10m38-10v10" stroke-width="8"/><path d="M86 124q14 10 28 0" fill="none" stroke-width="5"/>`),
+  tired: svg(`<path fill="#2f74c0" d="M22 200q4-52 48-56h60q44 4 48 56z"/><path fill="#fbf6e6" d="m76 144 24 30 24-30v-18H76z"/><path fill="#ff7a3c" d="m92 160 8-8 8 8-4 36h-8z"/><path fill="#d9b08c" d="M60 66h80v44q-4 34-40 36-36-2-40-36z"/><path fill="#d9b08c" d="M52 84h10v24H52zm86 0h10v24h-10z"/><path fill="#3a2430" d="M44 92q-8-70 56-74l10-12 4 14 18-6-2 14q36 16 26 64l-12-8-8-24q-34 12-60-2l-10 26z"/><path fill="#b7a0c8" stroke="none" d="M70 98h22v10H70zm38 0h22v10h-22z"/><path d="m72 84 18 12m0-12-18 12m36-12 18 12m0-12-18 12" stroke-width="6"/><path fill="#5a1420" d="M88 122h24v12H88z"/><path fill="#8fd0ff" d="M146 60q12 18 0 22-12-4 0-22z"/>`),
+} as const;
+export type SpriteName = keyof typeof SPRITES;
+
+/* Role portraits: the base student recoloured, plus one prop each. */
+const LOOKS: Record<string, { shirt: string; hair: string; prop: string }> = {
+  dev: { shirt: '#2f74c0', hair: '#3a2430', prop: '' },
+  sec: { shirt: '#26343f', hair: '#1c1c22', prop: '<path fill="#39505f" d="M46 64q0-48 54-48t54 48l-6 4H52z"/><path fill="#26343f" d="M40 64h120v10H40z"/><path fill="#ffd75e" d="M88 30h24v12q0 10-12 14-12-4-12-14z"/>' },
+  lead: { shirt: '#b3303c', hair: '#7a4a22', prop: '<path fill="#ffd75e" d="m60 34 8-26 20 14 12-20 12 20 20-14 8 26z"/><path fill="#fff6dc" d="M30 168h26v24H30z"/><path d="M36 176h14m-14 8h10" stroke-width="3"/>' },
+  owl: { shirt: '#4b3a78', hair: '#5a6c8c', prop: '<path fill="#6a55a8" d="M44 70q-4-58 56-60 60 2 56 60l-12 6q2-46-44-46T56 76z"/><path fill="#f2762e" d="M146 150h30v36h-30z"/><path d="M176 158q14 0 10 14-4 6-10 6M154 142q-4-8 2-12m10 12q-4-8 2-12" fill="none"/>' },
+  res: { shirt: '#f2f0e6', hair: '#2c4a3a', prop: '<path fill="#b9f0ff" d="M148 128h18v20l14 34h-46l14-34z"/><path fill="#8fe07a" stroke="none" d="m143 166 28 0 6 13h-40z"/><path d="M144 128h26"/>' },
+};
+const paint = (svgText: string, l: { shirt: string; hair: string; prop: string }) => svgText.replaceAll('#2f74c0', l.shirt).replaceAll('#3a2430', l.hair).replace('</g></svg>', l.prop + '</g></svg>');
+export const PORTRAITS: Record<string, string> = Object.fromEntries(Object.entries(LOOKS).flatMap(([k, l]) => [[k, paint(SPRITES.student, l)], [k + '_tired', paint(SPRITES.tired, l)]]));
+
+/* 64×64 card illustrations: ink strokes plus a tinted fill (currentColor). */
+export const ICONS: Record<string, string> = {
+  "บาริสต้า": "<circle cx=\"32\" cy=\"18\" r=\"13\" fill=\"currentColor\"/><path d=\"M8 58q2-22 24-22t24 22zM24 46h14v10H24zm14 2h6v6h-6M20 10q12-8 24 0\"/>",
+  "ปิง": "<circle cx=\"32\" cy=\"50\" r=\"7\" fill=\"currentColor\"/><path d=\"M18 38q14-12 28 0M8 26q24-20 48 0\"/>",
+  "เซฟงาน": "<path d=\"M8 8h40l8 8v40H8z\" fill=\"currentColor\"/><path d=\"M18 8v16h24V8M16 56V36h32v20\"/>",
+  "ลอกการบ้าน": "<path d=\"M6 10h28v40H6zM30 18h28v40H30z\" fill=\"currentColor\"/><path d=\"M12 20h12m-12 8h10m14 2h16m-16 9h16m-16 9h10\"/>",
+  "วนลูป": "<path d=\"M16 20q-14 12 0 24 8 4 16-12t16-12q14 0 14 12T48 44q-8 0-16-12T16 20z\" fill=\"currentColor\"/>",
+  "แพร์โค้ด": "<path d=\"M4 18h26v22H4zm30 0h26v22H34z\" fill=\"currentColor\"/><path d=\"M12 26l5 4-5 4m30-8 5 4-5 4M17 40v12m30-12v12M8 54h18m12 0h18\"/>",
+  "ดองงาน": "<path d=\"M16 14h32v10l-4 4v24q0 6-6 6H26q-6 0-6-6V28l-4-4z\" fill=\"currentColor\"/><path d=\"M22 6h20v8H22zM26 34h12m-12 8h12\"/>",
+  "หาช่องโหว่": "<path d=\"M10 12q14 0 22-8 8 8 22 8v18q0 20-22 30Q10 50 10 30z\" fill=\"currentColor\"/><path d=\"m34 6-8 18 12 8-8 12 4 14\"/>",
+  "ไฟดับ": "<path d=\"M20 40Q10 30 16 18t16-12 16 12q6 12-4 22v8H20z\" fill=\"currentColor\"/><path d=\"M24 56h16M6 6l52 52\"/>",
+  "รีเคอร์ชัน": "<path d=\"M6 6h52v52H6z\" fill=\"currentColor\"/><path d=\"M14 14h36v36H14zm8 8h20v20H22zm8 8h4v4h-4z\"/>",
+  "ไฟร์วอลล์": "<path d=\"M6 34h52v26H6z\" fill=\"currentColor\"/><path d=\"M6 47h52M22 34v13m20-13v13M32 47v13M18 30q-6-10 4-18 0 8 6 8 0-10 8-16 0 12 8 16 4 6-2 10\"/>",
+  "บุฟเฟต์": "<path d=\"M6 44q0-24 26-24t26 24z\" fill=\"currentColor\"/><path d=\"M4 52h56M32 20v-8M28 10h8M16 38q2-8 10-10\"/>",
+  "ดีพลอย": "<path d=\"M32 2q16 14 12 38H20Q16 16 32 2z\" fill=\"currentColor\"/><circle cx=\"32\" cy=\"22\" r=\"5\"/><path d=\"M20 30 8 44l12-2m24-12 12 14-12-2M26 48l6 12 6-12\"/>",
+  "ธีสิส": "<path d=\"M12 6h36q6 0 6 6v46H18q-6 0-6-6z\" fill=\"currentColor\"/><path d=\"M12 50q0-6 6-6h36M24 16h18m-18 10h18M34 44v16l5-4 5 4V44\"/>",
+  "ลูปอนันต์": "<path d=\"M16 18q-16 14 0 28 8 4 16-14t16-14q16 0 16 14T48 46q-8 0-16-14T16 18z\" fill=\"currentColor\"/><path d=\"M32 4v8m0 40v8M4 4l6 6m44 44 6 6M60 4l-6 6M10 54l-6 6\"/>",
+  "ซีโร่ทรัสต์": "<path d=\"M10 14q14 0 22-10 8 10 22 10v18q0 20-22 28Q10 52 10 32z\" fill=\"currentColor\"/><path d=\"M22 30h20v16H22zM26 30v-6q0-6 6-6t6 6v6m-6 6v4\"/>",
+  "การ์ดว่าง": "<rect x=\"14\" y=\"6\" width=\"36\" height=\"52\" rx=\"4\" fill=\"currentColor\"/><path d=\"m32 18 4 10 10 4-10 4-4 10-4-10-10-4 10-4z\"/>",
+  "ติวเข้ม": "<path d=\"M6 16 32 6l26 10-26 10z\" fill=\"currentColor\"/><path d=\"M16 22v14q16 10 32 0V22M58 16v20M22 56l10-10 10 10\"/>",
+  "เพื่อนสายโค้ด": "<circle cx=\"32\" cy=\"20\" r=\"14\" fill=\"currentColor\"/><path d=\"M8 58q2-20 24-20t24 20zM26 18v4m12-4v4M26 46l-6 6 6 6m12-12 6 6-6 6\"/>",
+  "พี่ TA": "<circle cx=\"32\" cy=\"20\" r=\"14\" fill=\"currentColor\"/><path d=\"M8 58q2-20 24-20t24 20zM24 18h6m4 0h6m-14 8q6 4 12 0M32 44l8 3v5q0 6-8 8-8-2-8-8v-5z\"/>",
+  "ออโต้โค้ด": "<rect x=\"4\" y=\"10\" width=\"56\" height=\"40\" rx=\"4\" fill=\"currentColor\"/><path d=\"m12 20 8 8-8 8M26 38h12M44 14l4 8 8 4-8 4-4 8-4-8-8-4 8-4z\"/>",
+  "เป็ดดีบัก": "<path d=\"M14 30q-6-20 12-22 16 0 16 16l14-4q4 34-24 36Q8 56 8 40z\" fill=\"currentColor\"/><path d=\"M14 22 4 26l10 4M26 18v2M28 40q10 4 16-4\"/>",
+  "ไมโครแอป": "<path d=\"M22 6h20v16H22zM4 42h18v16H4zm38 0h18v16H42z\" fill=\"currentColor\"/><path d=\"M32 22v10M12 42V32h40v10\"/>",
+  "รูทแอ็กเซส": "<circle cx=\"20\" cy=\"22\" r=\"14\" fill=\"currentColor\"/><path d=\"m30 32 26 26m-8-8 8-8m-16 0 6-6M16 18h8v8h-8z\"/>",
+  "โน้ตคลาวด์": "<path d=\"M16 42Q2 40 6 28q4-8 12-6Q22 6 36 10q12 4 12 14 12 0 12 10 0 8-10 8z\" fill=\"currentColor\"/><path d=\"M22 24h20M22 32h14M22 50v8m10-8v8m10-8v8\"/>",
+  "ไปป์ไลน์": "<circle cx=\"12\" cy=\"32\" r=\"9\" fill=\"currentColor\"/><circle cx=\"52\" cy=\"32\" r=\"9\" fill=\"currentColor\"/><path d=\"M21 32h22M26 20l12 12-12 12M8 32l3 3 5-6m32 3 3 3 5-6\"/>",
+  "พิมพ์โค้ด": "<rect x=\"4\" y=\"16\" width=\"56\" height=\"34\" rx=\"5\" fill=\"currentColor\"/><path d=\"M12 25h4m6 0h4m6 0h4m6 0h4m4 0h2M12 34h4m6 0h4m6 0h4m6 0h4M20 43h24\"/>",
+  "ดีบัก": "<ellipse cx=\"26\" cy=\"28\" rx=\"20\" ry=\"20\" fill=\"currentColor\"/><path d=\"m41 42 18 18\"/><ellipse cx=\"26\" cy=\"30\" rx=\"6\" ry=\"8\"/><path d=\"M26 22v16M20 27l-6-3m6 8h-6m18-5 6-3m-6 8h6M23 22l-3-5m9 5 3-5\"/>",
+  "รีแฟกเตอร์": "<path d=\"M54 22A24 24 0 0 0 12 20L6 12v18h18l-8-7a18 18 0 0 1 30 1zM10 42a24 24 0 0 0 42 2l6 8V34H40l8 7a18 18 0 0 1-30-1z\" fill=\"currentColor\"/>",
+  "เบรกพอยต์": "<circle cx=\"32\" cy=\"32\" r=\"26\"/><circle cx=\"32\" cy=\"32\" r=\"15\" fill=\"currentColor\"/><path d=\"M32 2v14m0 32v14M2 32h14m32 0h14\"/>",
+  "ฟอร์ซพุช": "<path d=\"M32 4 8 30h14v16h20V30h14z\" fill=\"currentColor\"/><path d=\"M12 54h40M20 61h24\"/>",
+  "คิลโปรเซส": "<rect x=\"4\" y=\"8\" width=\"56\" height=\"46\" rx=\"5\" fill=\"currentColor\"/><path d=\"M4 20h56M10 14h2m5 0h2M24 28l16 18m0-18L24 46\"/>",
+  "โต้รุ่ง": "<path d=\"M42 6a24 24 0 1 0 16 36A22 22 0 0 1 42 6z\" fill=\"currentColor\"/><path d=\"M42 18h10l-10 12h10M28 24h6l-6 8h6\"/>",
+  "จดเลกเชอร์": "<path d=\"M10 6h36v52H10z\" fill=\"currentColor\"/><path d=\"M6 14h8M6 26h8M6 38h8M6 50h8M20 18h18M20 28h18M20 38h10M60 22 40 46l-4 10 10-6 17-22z\"/>",
+  "ยูนิตเทสต์": "<path d=\"M10 12q14 0 22-8 8 8 22 8v18q0 20-22 30Q10 50 10 30z\" fill=\"currentColor\"/><path d=\"m20 32 9 9 16-18\" stroke-width=\"5\"/>",
+  "ขนมรองท้อง": "<path d=\"M4 34Q4 12 32 12t28 22z\" fill=\"currentColor\"/><path d=\"M4 36q7 7 14 0 7 7 14 0 7 7 14 0 7 7 14 0M6 46h52q0 10-12 10H18Q6 56 6 46zM20 22h2m10-3h2m8 6h2\"/>",
+  "งีบหลับ": "<path d=\"M4 34q0-8 8-8h40q8 0 8 8v14q0 8-8 8H12q-8 0-8-8z\" fill=\"currentColor\"/><path d=\"M14 36q18 10 36 0M22 4h14L22 18h14M44 10h10L44 20h10\"/>",
+  "อ่านชีท": "<path d=\"M32 14Q20 6 4 10v42q16-4 28 4 12-8 28-4V10q-16-4-28 4z\" fill=\"currentColor\"/><path d=\"M32 14v42M11 20q8-1 14 2m-14 8q8-1 14 2m14-10q6-3 14-2m-14 12q6-3 14-2\"/>",
+  "ตั้งสมาธิ": "<path d=\"M20 46Q8 36 12 22 18 6 32 6t20 16q4 14-8 24v6H20z\" fill=\"currentColor\"/><path d=\"M22 58h20M26 34l-4-8 10 4 10-4-4 8v12H26z\"/>",
+  "กาแฟเข้ม": "<path d=\"M8 24h38v18q0 14-14 14H22Q8 56 8 42z\" fill=\"currentColor\"/><path d=\"M46 28h6q8 0 8 8t-8 8h-6M18 4q-6 6 0 12m10-12q-6 6 0 12m10-12q-6 6 0 12\"/>"
+};

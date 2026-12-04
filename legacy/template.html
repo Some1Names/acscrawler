@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypt Deck — ดันเจี้ยนครอว์เลอร์การ์ดผลัดตา</title>
+<style>
+  :root { --bg:#0f0d18; --panel:#1b1830; --line:#38305a; --text:#efeaff; --mute:#9d95c4; --hp:#e5484d; --mp:#4c8dff; --gold:#f5c04a; --good:#3dd68c;
+          --atk:#7a2630; --blk:#244a7a; --heal:#22604a; --uti:#5a3a80; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% -20%, #2b2058, var(--bg) 62%); color:var(--text); font-family:system-ui,"Noto Sans Thai",sans-serif; min-height:100vh; }
+  main { max-width:980px; margin:0 auto; padding:12px; }
+  h1 { font-size:20px; margin:2px 0 8px; display:flex; gap:10px; align-items:baseline; } h1 small { color:var(--mute); font-weight:400; font-size:12px; }
+  .hud { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:8px; margin-bottom:8px; }
+  .chip { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:13px; }
+  .bar { height:9px; background:#0007; border-radius:99px; overflow:hidden; margin-top:4px; } .bar i { display:block; height:100%; transition:width .3s; }
+  .hpbar i { background:var(--hp); } .blk { color:#7fb2ff; }
+  .mana { display:flex; gap:4px; margin-top:4px; } .mana b { width:16px; height:16px; border-radius:50%; background:#26305a; border:1px solid #4c8dff55; } .mana b.on { background:var(--mp); box-shadow:0 0 6px var(--mp); }
+  .stage { display:grid; grid-template-columns:1fr 150px; gap:8px; }
+  .viewwrap { position:relative; border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#000; }
+  canvas#view { width:100%; display:block; image-rendering:pixelated; }
+  .viewwrap.hit { animation:shake .3s; }
+  .side { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  canvas#mini { width:132px; height:132px; background:#0b0a14; border:1px solid var(--line); border-radius:8px; }
+  .dpad { display:grid; grid-template-columns:repeat(3,44px); gap:4px; }
+  .dpad button { height:40px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:18px; cursor:pointer; } .dpad button:active { background:#2c2750; }
+  .hint { font-size:11px; color:var(--mute); text-align:center; line-height:1.5; }
+  .enemies { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:8px 0; }
+  .en { background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:8px; color:inherit; font:inherit; text-align:left; cursor:pointer; position:relative; }
+  .en.sel { border-color:var(--gold); } .en.dead { opacity:.3; filter:grayscale(1); cursor:default; }
+  .en .nm { font-weight:700; font-size:14px; } .en .it { margin-top:4px; font-size:13px; color:#ffd9a6; } .en .nums { font-size:11px; color:var(--mute); display:flex; justify-content:space-between; }
+  .pop { position:absolute; right:8px; top:4px; font-weight:800; animation:rise .9s forwards; pointer-events:none; color:#ff8a8f; }
+  .combo { margin:6px 0; font-size:13px; padding:6px 10px; border-radius:8px; background:#2a2147; border:1px dashed #6a58a8; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .combo b { color:var(--gold); }
+  .hand { display:flex; gap:8px; overflow-x:auto; padding:6px 2px 10px; }
+  .cardb { flex:0 0 118px; min-height:152px; border-radius:12px; border:2px solid #0006; padding:8px; color:var(--text); font:inherit; text-align:left; cursor:pointer; position:relative; display:flex; flex-direction:column; gap:4px; transition:transform .12s; }
+  .cardb:hover:not(:disabled) { transform:translateY(-6px); } .cardb:disabled { opacity:.4; cursor:not-allowed; }
+  .cardb.attack { background:linear-gradient(160deg,#a03545,var(--atk)); } .cardb.block { background:linear-gradient(160deg,#3768a8,var(--blk)); }
+  .cardb.heal { background:linear-gradient(160deg,#2f8a69,var(--heal)); } .cardb.utility { background:linear-gradient(160deg,#7d52b3,var(--uti)); }
+  .cardb.combo { outline:3px solid var(--gold); box-shadow:0 0 14px #f5c04a88; }
+  .cost { position:absolute; top:-8px; left:-8px; width:28px; height:28px; border-radius:50%; background:var(--mp); border:2px solid #fff; display:grid; place-items:center; font-weight:800; font-size:14px; }
+  .cardb .t { margin-top:12px; font-weight:700; font-size:14px; line-height:1.2; } .cardb .d { font-size:12px; opacity:.92; } .cardb .k { margin-top:auto; font-size:10px; opacity:.6; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .btn { background:var(--gold); color:#1b1500; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; cursor:pointer; } .btn.ghost { background:#2a2547; color:var(--text); border:1px solid var(--line); }
+  .piles { font-size:12px; color:var(--mute); }
+  #log { height:130px; overflow:auto; font-size:12.5px; line-height:1.6; display:flex; flex-direction:column-reverse; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:8px; }
+  #log .r { color:var(--gold); font-weight:700; } #log .g { color:var(--good); } #log .k { color:#ff8a8f; } #log .m { color:#ffd9a6; }
+  .overlay { position:fixed; inset:0; background:#000c; display:grid; place-items:center; padding:12px; z-index:5; }
+  .box { background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:18px; max-width:620px; width:100%; text-align:center; }
+  .box h2 { margin:0 0 4px; } .box p { color:var(--mute); margin:0 0 12px; font-size:13px; } .picks { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  details { margin-top:8px; font-size:13px; color:var(--mute); } summary { cursor:pointer; color:var(--text); font-weight:600; } pre { font-size:12px; line-height:1.5; overflow:auto; color:#c9c2ee; margin:8px 0 0; }
+  @keyframes shake { 20%,60% { transform:translateX(-6px); } 40%,80% { transform:translateX(6px); } }
+  @keyframes rise { to { transform:translateY(-20px); opacity:0; } }
+  @media (max-width:640px) { .stage { grid-template-columns:1fr; } .side { flex-direction:row; justify-content:space-around; } .hud { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🕯️ Crypt Deck <small>ดันเจี้ยนครอว์เลอร์ + การ์ดผลัดตา — ลงไปให้ถึงชั้น 3 แล้วล้มบอส</small></h1>
+
+  <div class="hud">
+    <div class="chip"><div class="row"><span>❤️ <b id="hpTxt"></b> <span class="blk" id="blkTxt"></span></span><span id="floorTxt"></span></div><div class="bar hpbar"><i id="hpBar"></i></div></div>
+    <div class="chip">มานา<div class="mana" id="mana"></div></div>
+    <div class="chip piles" id="piles"></div>
+  </div>
+
+  <div class="stage">
+    <div class="viewwrap" id="viewwrap"><canvas id="view" width="640" height="400"></canvas></div>
+    <div class="side">
+      <canvas id="mini" width="132" height="132"></canvas>
+      <div class="dpad">
+        <button data-k="q" title="หันซ้าย (Q)">↶</button><button data-k="w" title="เดินหน้า (W)">↑</button><button data-k="e" title="หันขวา (E)">↷</button>
+        <span></span><button data-k="s" title="ถอย (S)">↓</button><span></span>
+      </div>
+      <div class="hint">W/↑ เดิน · S/↓ ถอย<br>Q/E หันซ้าย/ขวา<br>ในการต่อสู้: 1–9 เล่นการ์ด · Space จบเทิร์น</div>
+    </div>
+  </div>
+
+  <div id="combatUI" hidden>
+    <div class="enemies" id="enemies"></div>
+    <div class="combo" id="combo"></div>
+    <div class="hand" id="hand"></div>
+    <div class="row"><span class="piles" id="piles2"></span><button class="btn" id="endBtn">จบเทิร์น ⏎</button></div>
+  </div>
+
+  <div id="log"></div>
+
+  <details><summary>🧩 แผนผังคลาส (สำหรับอธิบายอาจารย์)</summary>
+<pre>Card (abstract) — play(ctx)                     [Polymorphism]
+ ├─ AttackCard → ExecuteCard, RecklessCard      (override damageFor()/play())
+ ├─ BlockCard / HealCard / DrawCard / ManaCard
+Combatant (abstract) — #hp, takeDamage()        [Encapsulation]
+ ├─ Player (Deck, ComboTracker)
+ └─ Enemy (abstract) → CaveBat, BoneSoldier, AcidSlime, StoneGargoyle
+Intent (abstract) → AttackIntent, BlockIntent, DrainIntent   [Strategy]
+MapEntity (abstract) → EnemyGroup, Chest, Fountain           (onEnter() ต่างกัน)
+Deck (#draw #hand #discard) · ComboTracker · Combat · DungeonMap · Run
+EventBus — Combat/Run emit() → UI subscribe                  [Observer]</pre></details>
+</main>
+<div id="modal"></div>
+
+<script>
+/*__LOGIC__*/
+
+/* ===================== UI layer ===================== */
+const $ = id => document.getElementById(id);
+const cv = $('view'), g = cv.getContext('2d'), mini = $('mini'), mg = mini.getContext('2d');
+let run, selected = null, logLines = [], pops = new Map(), shake = false, anim = 0;
+
+function handle(e) {
+  const add = (t, c = '') => logLines.push({ t, c });
+  switch (e.type) {
+    case 'floor': add(`⬇️ ลงสู่ชั้นที่ ${e.floor}`, 'r'); break;
+    case 'combatStart': add('⚔️ เข้าสู่การต่อสู้!', 'r'); selected = null; break;
+    case 'turn': add(`— เทิร์น ${e.turn} —`, 'r'); break;
+    case 'play': add(`🃏 ${e.card.name}${e.hit ? ` ✨คอมโบ x${e.mult}` : ''}`, e.hit ? 'm' : ''); break;
+    case 'enemyAct': add(`${e.enemy.icon} ${e.enemy.name}: ${e.enemy.intent.label}`, 'm'); break;
+    case 'damage':
+      add(`　${e.target.name} ${e.amount ? 'เสีย ' + e.amount + ' HP' : 'กันได้หมด'}${e.absorbed ? ` (เกรากัน ${e.absorbed})` : ''}`, e.target === run.player ? 'k' : '');
+      pops.set(e.target, '-' + e.amount); if (e.target === run.player) shake = true; break;
+    case 'block': add(`　🛡️ ${e.target.name} ได้เกราะ ${e.amount}`); break;
+    case 'heal': add(`　💚 ${e.target.name} ฟื้น ${e.amount} HP`, 'g'); break;
+    case 'draw': add(`　จั่วเพิ่ม ${e.amount} ใบ`); break;
+    case 'mana': add(`　ได้มานา +${e.amount}`); break;
+    case 'selfHit': add(`　🩸 เสีย HP ${e.amount} จากการบ้าระห่ำ`, 'k'); break;
+    case 'death': add(`　💀 ${e.target.name} ล้มลง`, 'k'); break;
+    case 'reward': add(e.source === 'chest' ? '🧰 เปิดหีบ!' : '🏆 ชนะ! เลือกรางวัล', 'r'); break;
+    case 'bump': add('ชนกำแพง'); break;
+    case 'victory': add('🎉 ล้มบอสสำเร็จ!', 'r'); break;
+  }
+}
+
+function newRun() {
+  run = new Run(); run.on(handle); logLines = []; selected = null; pops.clear();
+  handle({ type: 'floor', floor: 1 }); render();
+}
+
+/* ---------- first-person view (Wizardry-style) ---------- */
+const K = 0.62;
+function drawView() {
+  const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, m = run.map;
+  const sky = g.createLinearGradient(0, 0, 0, cy); sky.addColorStop(0, '#07060d'); sky.addColorStop(1, '#1c1730');
+  g.fillStyle = sky; g.fillRect(0, 0, W, cy);
+  const fl = g.createLinearGradient(0, cy, 0, H); fl.addColorStop(0, '#1d1830'); fl.addColorStop(1, '#3a3050');
+  g.fillStyle = fl; g.fillRect(0, cy, W, cy);
+  const P = d => ({ w: cx * Math.pow(K, d), h: cy * Math.pow(K, d) });
+  const [dx, dy] = DungeonMap.DIRS[run.dir], [lx, ly] = DungeonMap.DIRS[(run.dir + 3) % 4], [rx, ry] = DungeonMap.DIRS[(run.dir + 1) % 4];
+  let maxD = 0; while (maxD < 7 && !m.isWall(run.x + dx * (maxD + 1), run.y + dy * (maxD + 1))) maxD++;
+  const col = (d, k = 1) => { const b = Math.max(0.12, 1 - d * 0.16) * k; return `rgb(${Math.round(104 * b)},${Math.round(94 * b)},${Math.round(136 * b)})`; };
+  const poly = (pts, fill) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = '#0006'; g.lineWidth = 1.5; g.stroke(); };
+  for (let d = maxD; d >= 0; d--) {
+    const tx = run.x + dx * d, ty = run.y + dy * d, n = P(d), f = P(d + 1);
+    m.markSeen(tx, ty);
+    if (d === maxD) {
+      poly([[cx - f.w, cy - f.h], [cx + f.w, cy - f.h], [cx + f.w, cy + f.h], [cx - f.w, cy + f.h]], col(d + 1, 0.9));
+      g.strokeStyle = '#0004'; for (let i = 1; i < 4; i++) { const y = cy - f.h + (f.h * 2 * i) / 4; g.beginPath(); g.moveTo(cx - f.w, y); g.lineTo(cx + f.w, y); g.stroke(); }
+    }
+    if (m.isWall(tx + lx, ty + ly)) poly([[cx - n.w, cy - n.h], [cx - f.w, cy - f.h], [cx - f.w, cy + f.h], [cx - n.w, cy + n.h]], col(d + 0.5, 0.78));
+    if (m.isWall(tx + rx, ty + ry)) poly([[cx + n.w, cy - n.h], [cx + f.w, cy - f.h], [cx + f.w, cy + f.h], [cx + n.w, cy + n.h]], col(d + 0.5, 0.78));
+    const ent = m.entityAt(tx, ty), isExit = tx === m.exit.x && ty === m.exit.y;
+    if (d > 0 && (ent || isExit)) {
+      const mid = P(d + 0.5), size = mid.h * 0.95, y = cy + mid.h * 0.42;
+      g.save(); g.globalAlpha = Math.max(0.35, 1 - d * 0.14);
+      g.fillStyle = '#0008'; g.beginPath(); g.ellipse(cx, y + size * 0.05, size * 0.5, size * 0.12, 0, 0, 7); g.fill();
+      g.font = `${size}px serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillText(ent ? ent.icon : '🪜', cx, y + size * 0.05); g.restore();
+    }
+  }
+  if (run.mode === 'combat') {                       // ศัตรูตัวใหญ่หน้าจอ
+    const en = run.combat.enemies, bob = Math.sin(anim / 12) * 5;
+    en.forEach((e, i) => {
+      const x = cx + (i - (en.length - 1) / 2) * 170, s = 120;
+      g.save(); g.globalAlpha = e.alive ? 1 : 0.15; g.font = `${s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#0007'; g.beginPath(); g.ellipse(x, cy + 90, 60, 12, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.fillText(e.icon, x, cy + 20 + (i % 2 ? -bob : bob)); g.restore();
+    });
+  }
+  const vg = g.createRadialGradient(cx, cy, H * 0.3, cx, cy, W * 0.62); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000b'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+function drawMini() {
+  const m = run.map, s = 12; mg.clearRect(0, 0, 132, 132);
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const seen = m.seen.has(m.key(x, y));
+    if (!m.isWall(x, y) && seen) { mg.fillStyle = '#3d3562'; mg.fillRect(x * s, y * s, s - 1, s - 1); }
+    else if (m.isWall(x, y) && DungeonMap.DIRS.some(([a, b]) => m.seen.has(m.key(x + a, y + b)))) { mg.fillStyle = '#17142a'; mg.fillRect(x * s, y * s, s - 1, s - 1); }
+  }
+  mg.font = '10px serif'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
+  for (const [k, ent] of m.entities) { if (!m.seen.has(k)) continue; const [x, y] = k.split(',').map(Number); mg.fillText(ent.icon, x * s + 6, y * s + 6); }
+  if (m.seen.has(m.key(m.exit.x, m.exit.y)) && !m.entityAt(m.exit.x, m.exit.y)) mg.fillText('🪜', m.exit.x * s + 6, m.exit.y * s + 6);
+  mg.save(); mg.translate(run.x * s + 6, run.y * s + 6); mg.rotate(run.dir * Math.PI / 2);
+  mg.fillStyle = '#f5c04a'; mg.beginPath(); mg.moveTo(0, -5); mg.lineTo(4, 4); mg.lineTo(-4, 4); mg.fill(); mg.restore();
+}
+
+/* ---------- HUD & combat UI ---------- */
+function renderHud() {
+  const p = run.player;
+  $('hpTxt').textContent = `${p.hp}/${p.maxHp}`; $('hpBar').style.width = p.hp / p.maxHp * 100 + '%';
+  $('blkTxt').textContent = p.block ? `🛡️${p.block}` : '';
+  $('floorTxt').textContent = `ชั้น ${run.floor}/${Run.MAX_FLOOR}`;
+  $('mana').innerHTML = Array.from({ length: Math.max(p.maxMana, p.mana) }, (_, i) => `<b class="${i < p.mana ? 'on' : ''}"></b>`).join('') + `<span style="margin-left:6px;font-size:12px">${p.mana}</span>`;
+  const d = p.deck; $('piles').textContent = `สำรับ ${d.size} ใบ · กอง ${d.drawCount} · ทิ้ง ${d.discardCount}`;
+}
+function renderCombat() {
+  const c = run.combat, p = run.player; $('combatUI').hidden = run.mode !== 'combat';
+  if (run.mode !== 'combat') return;
+  if (!selected || !selected.alive) selected = c.livingEnemies[0] || null;
+  $('enemies').innerHTML = '';
+  c.enemies.forEach(e => {
+    const b = document.createElement('button'); b.className = 'en' + (e === selected ? ' sel' : '') + (e.alive ? '' : ' dead');
+    b.innerHTML = `<div class="nm">${e.icon} ${e.name}</div><div class="bar hpbar"><i style="width:${e.hp / e.maxHp * 100}%"></i></div>
+      <div class="nums"><span>${e.hp}/${e.maxHp}</span><span class="blk">${e.block ? '🛡️' + e.block : ''}</span></div>
+      <div class="it">${e.alive && e.intent ? e.intent.icon + ' ' + e.intent.label : '—'}</div>${pops.has(e) ? `<div class="pop">${pops.get(e)}</div>` : ''}`;
+    b.onclick = () => { if (e.alive) { selected = e; render(); } }; $('enemies').appendChild(b);
+  });
+  const nc = p.combo.nextCost;
+  $('combo').innerHTML = `<span>คอมโบ <b>x${p.combo.multiplier}</b> (ระดับ ${p.combo.level})</span><span>${nc === null ? 'เล่นการ์ดใบแรก — แล้วเล่นใบที่ cost +1 พอดีเพื่อต่อคอมโบ (คืนมานา 1)' : `เล่นการ์ด cost <b>${nc}</b> เพื่อต่อคอมโบ`}</span>`;
+  $('hand').innerHTML = '';
+  p.deck.hand.forEach((card, i) => {
+    const b = document.createElement('button');
+    b.className = `cardb ${card.type}` + (card.cost === nc ? ' combo' : ''); b.disabled = card.cost > p.mana;
+    b.innerHTML = `<span class="cost">${card.cost}</span><div class="t">${card.name}</div><div class="d">${card.text}</div><div class="k">[${i + 1}]${card.needsTarget ? ' เป้า: ' + (selected ? selected.name : '') : ''}</div>`;
+    b.onclick = () => play(i); $('hand').appendChild(b);
+  });
+  $('piles2').textContent = `กองจั่ว ${p.deck.drawCount} · กองทิ้ง ${p.deck.discardCount}`;
+}
+function renderModal() {
+  const el = $('modal'); el.innerHTML = '';
+  if (run.mode === 'reward') {
+    el.innerHTML = `<div class="overlay"><div class="box"><h2>${run.rewardSource === 'chest' ? '🧰 ของในหีบ' : '🏆 ชนะการต่อสู้'}</h2><p>เลือกการ์ด 1 ใบเข้าสำรับ (หรือข้าม)</p><div class="picks" id="picks"></div><button class="btn ghost" id="skip">ข้าม</button></div></div>`;
+    run.rewardChoices.forEach((card, i) => {
+      const b = document.createElement('button'); b.className = `cardb ${card.type}`; b.style.flex = '0 0 130px';
+      b.innerHTML = `<span class="cost">${card.cost}</span><div class="t">${card.name}</div><div class="d">${card.text}</div>`;
+      b.onclick = () => { run.pickReward(i); render(); }; $('picks').appendChild(b);
+    });
+    $('skip').onclick = () => { run.pickReward(null); render(); };
+  } else if (run.mode === 'won' || run.mode === 'lost') {
+    const w = run.mode === 'won';
+    el.innerHTML = `<div class="overlay"><div class="box"><h2>${w ? '🎉 ชนะแล้ว!' : '☠️ คุณล้มลงในดันเจี้ยน'}</h2><p>${w ? 'คุณล้มการ์กอยล์หินและพิชิตชั้นที่ 3' : `ไปถึงชั้น ${run.floor} · สำรับ ${run.player.deck.size} ใบ`}</p><button class="btn" id="again">เล่นใหม่</button></div></div>`;
+    $('again').onclick = newRun;
+  }
+}
+function render() {
+  drawView(); drawMini(); renderHud(); renderCombat(); renderModal();
+  $('log').innerHTML = logLines.slice(-70).reverse().map(l => `<div class="${l.c}">${l.t}</div>`).join('');
+  if (shake) { const w = $('viewwrap'); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); shake = false; }
+  pops.clear();
+}
+function play(i) { try { run.playCard(i, selected); } catch (e) { logLines.push({ t: '⚠️ ' + e.message, c: '' }); } render(); }
+function endTurn() { try { run.endTurn(); } catch (e) { logLines.push({ t: '⚠️ ' + e.message, c: '' }); } render(); }
+function act(k) {
+  if (run.mode === 'explore') { if (k === 'w') run.move(1); else if (k === 's') run.move(-1); else if (k === 'q') run.turn(-1); else if (k === 'e') run.turn(1); render(); }
+  else if (run.mode === 'combat') {
+    if (k === ' ' || k === 'Enter') endTurn(); else if (/^[1-9]$/.test(k)) { const i = +k - 1; if (run.player.deck.hand[i]) play(i); }
+  }
+}
+$('endBtn').onclick = endTurn;
+document.querySelectorAll('.dpad button').forEach(b => b.onclick = () => act(b.dataset.k));
+addEventListener('keydown', ev => {
+  const map = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'q', ArrowRight: 'e', w: 'w', s: 's', q: 'q', e: 'e', W: 'w', S: 's', Q: 'q', E: 'e' };
+  const k = (run && run.mode === 'explore' && map[ev.key]) || ev.key;
+  if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) ev.preventDefault();
+  act(k);
+});
+setInterval(() => { anim++; if (run && run.mode === 'combat') drawView(); }, 60);
+newRun();
+</script>
+</body>
+</html>
