@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEventHandler, type ReactNode } from 'react';
 import { AttackIntent, BlockIntent, LEVELS, Profile, ROLES, Run, type Card, type Combatant, type Enemy } from '../logic.js';
 import Dungeon, { Minimap, enemyX } from './Dungeon';
 import { Game, preview, unlocksAt } from './game';
@@ -21,6 +21,8 @@ let nextCard = 1;
 const cardId = (c: Card) => { if (!cardIds.has(c)) cardIds.set(c, nextCard++); return cardIds.get(c)!; };
 /** Drop focus after a mouse click so Space/Enter keep meaning "end turn". */
 const blurMouse = (e: React.MouseEvent) => { if (e.detail) (e.currentTarget as HTMLElement).blur(); };
+
+const cardShortcut = (code: string) => /^(Digit|Numpad)[1-9]$/.test(code) ? Number(code.slice(-1)) - 1 : -1;
 
 const Num = ({ v }: { v: number }) => <CountUp to={v} from={v} duration={0.4} trigger="load" />;
 
@@ -170,6 +172,7 @@ const Count = ({ n, label, used }: { n: number; label: string; used?: boolean })
 );
 
 function Table() {
+  const [recipesOpen, setRecipesOpen] = useState(false);
   const { player, combat } = game.run, { deck } = player;
   if (game.mode === 'combat' && combat) {
     const hand = deck.hand, hide = game.enemyPhase || combat.result !== null;
@@ -195,17 +198,23 @@ function Table() {
         <button className="pbtn" onClick={() => game.turn(1)} aria-label="หันขวา (E)"><Px name="right" /><kbd>E</kbd></button>
         <button className="pbtn back" onClick={() => game.move(-1)} aria-label="ถอยหลัง (S)"><Px name="down" /><kbd>S</kbd></button>
       </div>
-      <div className="endrow"><Count n={deck.size} label="การ์ดในสำรับ" /></div>
+      <div className="endrow">
+        <Count n={deck.size} label="การ์ดในสำรับ" />
+        {game.mode === 'explore' && <button className="pbtn small" onClick={() => setRecipesOpen(true)}>สูตรอัปเกรด</button>}
+      </div>
+      {game.mode === 'explore' && recipesOpen && <RecipeBook close={() => setRecipesOpen(false)} />}
     </div>
   );
 }
 
 const Dock = ({ version }: { version: number }) => <section className="dock"><Status /><Table /><MapBox version={version} /></section>;
 
-function Modal({ children, label, onClose, className = '' }: { children: ReactNode; label: string; onClose?: () => void; className?: string }) {
+function Modal({ children, label, onClose, onKeyDown, className = '' }: {
+  children: ReactNode; label: string; onClose?: () => void; onKeyDown?: KeyboardEventHandler<HTMLDialogElement>; className?: string;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
-  return <dialog ref={ref} className={`modal ${className}`} aria-label={label} onCancel={e => { e.preventDefault(); onClose?.(); }}>{children}</dialog>;
+  return <dialog ref={ref} className={`modal ${className}`} aria-label={label} onKeyDown={onKeyDown} onCancel={e => { e.preventDefault(); onClose?.(); }}>{children}</dialog>;
 }
 
 function RewardCard({ card, i, onPick = () => game.pick(i) }: { card: Card; i: number; onPick?: () => void }) {
@@ -221,13 +230,86 @@ function RewardCard({ card, i, onPick = () => game.pick(i) }: { card: Card; i: n
 }
 
 function Reward() {
+  const [deckOpen, setDeckOpen] = useState(false);
+  const deckButton = useRef<HTMLButtonElement>(null);
+  const onKeyDown: KeyboardEventHandler<HTMLDialogElement> = event => {
+    if (deckOpen || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const index = cardShortcut(event.code);
+    if (index < 0 || index >= game.run.rewardChoices.length) return;
+    event.preventDefault();
+    game.pick(index);
+  };
+  const closeDeck = () => {
+    setDeckOpen(false);
+    requestAnimationFrame(() => deckButton.current?.focus());
+  };
   return (
-    <Modal label="เลือกรางวัล" onClose={() => game.pick(null)}>
-      <h2>เลเวล {game.run.player.level}!</h2>
-      {Array.from({ length: game.run.player.pendingPicks }, (_, i) => game.run.player.level - i).flatMap(unlocksAt).map(t => <p key={t} className="unlock">{t}</p>)}
-      <p className="sub">เลือกการ์ด 1 ใบเข้าสำรับ{game.run.player.pendingPicks > 1 && ` (เหลืออีก ${game.run.player.pendingPicks} ครั้ง)`}</p>
-      <div className="rewards">{game.run.rewardChoices.map((c, i) => <RewardCard key={cardId(c)} card={c} i={i} />)}</div>
-      <button className="pbtn small" onClick={() => game.pick(null)}>ไม่รับการ์ด</button>
+    <>
+      <Modal label="เลือกรางวัล" onClose={() => game.pick(null)} onKeyDown={onKeyDown}>
+        <h2>เลเวล {game.run.player.level}!</h2>
+        {Array.from({ length: game.run.player.pendingPicks }, (_, i) => game.run.player.level - i).flatMap(unlocksAt).map(t => <p key={t} className="unlock">{t}</p>)}
+        <p className="sub">เลือกการ์ด 1 ใบเข้าสำรับ{game.run.player.pendingPicks > 1 && ` (เหลืออีก ${game.run.player.pendingPicks} ครั้ง)`}</p>
+        <div className="rewards">{game.run.rewardChoices.map((card, index) => <RewardCard key={cardId(card)} card={card} i={index} />)}</div>
+        <div className="btns">
+          <button className="pbtn small" ref={deckButton} onClick={() => setDeckOpen(true)}>ดูสำรับ</button>
+          <button className="pbtn small" onClick={() => game.pick(null)}>ไม่รับการ์ด</button>
+        </div>
+      </Modal>
+      {deckOpen && <DeckPreview close={closeDeck} />}
+    </>
+  );
+}
+
+function DeckPreview({ close }: { close: () => void }) {
+  const { deck } = game.run.player;
+  return (
+    <Modal label="ดูสำรับ" className="book-modal" onClose={close}>
+      <header className="book-header">
+        <h2>สำรับของคุณ</h2>
+        <button className="pbtn small" autoFocus onClick={close}>กลับไปเลือกรางวัล</button>
+      </header>
+      <p className="sub">{deck.size} ใบ · เรียงตามค่าพลังงาน</p>
+      <ul className="book-list" aria-label="การ์ดในสำรับ" tabIndex={0}>
+        {deck.summary.map(({ card, count }) => (
+          <li key={cardId(card)} className="book-entry deck-entry">
+            <span className="book-cost" title={`พลังงาน ${card.cost}`}><Px name="bolt" />{card.wild ? 'W' : card.cost}</span>
+            <div className="deck-entry-info">
+              <b>{card.name}</b>
+              <span>{TYPE_LABEL[card.type]}</span>
+              {card.hack && <span className="deck-hack"><i className={`socket ${card.hack.key}`} aria-hidden="true" />{card.hack.name}</span>}
+            </div>
+            <span className="deck-quantity">{count} ใบ</span>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+function RecipeBook({ close }: { close: () => void }) {
+  const { player, evolutions } = game.run;
+  return (
+    <Modal label="สูตรอัปเกรด" className="book-modal" onClose={close}>
+      <header className="book-header">
+        <h2>สูตรอัปเกรด</h2>
+        <button className="pbtn small" autoFocus onClick={close}>กลับไปสำรวจ</button>
+      </header>
+      <p className="sub">พลังงานสูงสุดของคุณ <b>{player.maxMana}</b> · ใช้สูตรเมื่อเจอตัวเลือกอัปเกรดในล็อกเกอร์</p>
+      <ul className="book-list" aria-label="รายการสูตรอัปเกรด" tabIndex={0}>
+        {evolutions.map(e => (
+          <li key={e.result.key} className="book-entry recipe-entry">
+            <div className="recipe-head">
+              <h3>{e.result.name}</h3>
+              <span className={e.hasMana ? 'book-cost' : 'book-cost missing'}>ต้องมีพลังงานสูงสุด {e.result.cost}</span>
+            </div>
+            <ul className="ingredient-list">
+              <li><b>{e.base.name}</b><span className={e.hasBase ? 'have' : 'missing'}>{e.hasBase ? 'มีแล้ว' : e.baseBlocked ? 'มีแต่ติดแฮ็ก ต้องใช้ใบช่องว่าง' : 'ยังขาด'}</span></li>
+              <li><b>{e.item.name}</b><span className={e.hasItem ? 'have' : 'missing'}>{e.hasItem ? 'มีแล้ว' : 'ยังขาด'}</span></li>
+            </ul>
+            <span className={e.ready ? 'have' : 'missing'}>{e.ready ? 'สูตรพร้อม' : !e.hasMana ? 'พลังงานสูงสุดยังไม่พอ' : 'ส่วนผสมยังไม่พร้อม'}</span>
+          </li>
+        ))}
+      </ul>
     </Modal>
   );
 }
@@ -310,11 +392,18 @@ function Shop({ close }: { close: () => void }) {
 
 function Ending() {
   const won = game.mode === 'won';
+  const { highestCombo, fightsWon, upgrades, partial } = game.run.stats;
   return (
-    <Modal label={won ? 'ชนะ' : 'แพ้'}>
+    <Modal label={won ? 'ชนะ' : 'แพ้'} className="results-modal">
       <div className={`grade ${won ? 'a' : 'f'}`} aria-hidden="true">{won ? 'A' : 'F'}</div>
       <h2 className={won ? 'won' : 'lost'}>{won ? 'สอบผ่าน!' : 'เจอกันเทอมหน้า'}</h2>
       <p className="sub">{won ? 'ข้อสอบไฟนอลพ่ายแพ้ ปิดเทอมได้แล้ว' : `ไปถึงชั้น ${game.run.floor} พร้อมการ์ด ${game.run.player.deck.size} ใบ`}</p>
+      <dl className="run-results" aria-label="สถิติรอบนี้">
+        <div><dt>คอมโบสูงสุด</dt><dd>{highestCombo ? `×${highestCombo}` : '—'}</dd></div>
+        <div><dt>ชนะการต่อสู้</dt><dd>{fightsWon} <small>ไฟต์</small></dd></div>
+        <div><dt>อัปเกรดการ์ด</dt><dd>{upgrades} <small>ครั้ง</small></dd></div>
+      </dl>
+      {partial && <p className="sub">สถิติเริ่มนับหลังโหลดเซฟเก่าครั้งแรก</p>}
       <p className="coins"><Px name="coin" />ได้ {game.banked} เหรียญไปใช้ที่สหกรณ์</p>
       <div className="btns"><button className="pbtn cta" onClick={game.start}>เล่นใหม่</button><button className="pbtn small" onClick={game.toTitle}>กลับหน้าแรก</button></div>
     </Modal>
@@ -334,7 +423,7 @@ Role (abstract) → Developer, Security, Leader, NightOwl, Researcher
 MapGenerator (abstract) → Maze, Rooms, Hall, Ring            [Strategy]
 MapEntity (abstract) → EnemyGroup, Locker, CoffeeMachine
 Deck · ComboTracker · Combat · DungeonMap · Run · Profile
-EventBus  Combat/Run emit() → UI subscribe        [Observer]`;
+EventBus  Combat/Run emit() → UI + RunStats        [Observer]`;
 
 function Help({ close }: { close: () => void }) {
   return (
@@ -396,11 +485,11 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (help || (ev.target as HTMLElement).tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (document.querySelector('dialog[open]') || (ev.target as HTMLElement).tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const onButton = (ev.target as HTMLElement).closest?.('button, summary, [role=button]');
       if (onButton && (ev.key === 'Enter' || ev.key === ' ')) return; // let the focused control act
       const k = ev.code.startsWith('Key') ? ev.code.slice(3) : ev.key; // physical keys, so a Thai layout works too
-      const digit = /^(Digit|Numpad)[1-9]$/.test(ev.code) ? +ev.code.slice(-1) - 1 : -1;
+      const digit = cardShortcut(ev.code);
       if (game.mode === 'explore') {
         if (k === 'W' || k === 'ArrowUp') game.move(1); else if (k === 'S' || k === 'ArrowDown') game.move(-1);
         else if (k === 'Q' || k === 'ArrowLeft') game.turn(-1); else if (k === 'E' || k === 'ArrowRight') game.turn(1); else return;
@@ -408,15 +497,12 @@ export default function App() {
         if (ev.repeat) return;
         if (k === ' ' || k === 'Enter') game.endTurn(); else if (digit >= 0) game.play(digit);
         else if (k === 'Tab' && !onButton && (game.run.combat?.livingEnemies.length ?? 0) > 1) game.cycleTarget(); else return;
-      } else if (game.mode === 'reward') {
-        if (ev.repeat || digit < 0 || digit > 2) return;
-        game.pick(digit);
       } else return;
       ev.preventDefault();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [help]);
+  }, []);
 
   useEffect(() => {
     if (!game.shake || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -26,6 +26,63 @@ for (const C of [Card, Combatant, Intent, MapEntity, L.Enemy, L.Hack, L.Companio
   const rng = new Random(5); const d = new Deck(CardLibrary.starterDeck(), rng);
   for (let i = 0; i < 6; i++) { d.drawCards(5); while (d.hand.length) d.playAt(0); assert.strictEqual(d.size, 6); }
 }
+// Deck preview groups across piles while keeping different installed hacks separate.
+{
+  const rng = new Random(22);
+  const deck = Deck.fromJSON({
+    draw: ['heavy', 'slash+power'], hand: ['slash'], discard: ['save', 'slash', 'slash+guard', 'slash+power'],
+  }, rng);
+  const before = JSON.stringify(deck);
+  const groups = deck.summary;
+  assert.deepStrictEqual(groups.map(group => group.card.cost), [0, 1, 1, 1, 2]);
+  assert.deepStrictEqual(Object.fromEntries(groups.filter(({ card }) => card.key === 'slash')
+    .map(({ card, count }) => [card.hack?.key ?? 'plain', count])), { power: 2, plain: 2, guard: 1 });
+  assert.strictEqual(groups.reduce((total, group) => total + group.count, 0), deck.size);
+  assert.strictEqual(JSON.stringify(deck), before);
+}
+
+// Real combat and locker events update run stats, including after save and reload.
+{
+  const run = new Run({ rng: new Random(22) });
+  run.player.deck = Deck.fromJSON({ draw: ['guard', 'slash', 'focus'], hand: [], discard: [] }, run.rng);
+  const fight = current => {
+    const target = new SyntaxBug();
+    target.setHp(10);
+    current.startCombat(new L.EnemyGroup([target]));
+    current.playCard(current.player.deck.hand.findIndex(card => card.key === 'focus'), target);
+    current.playCard(current.player.deck.hand.findIndex(card => card.key === 'slash'), target);
+    closeMenus(current);
+    assert.strictEqual(current.mode, 'explore');
+  };
+  fight(run);
+  assert.strictEqual(run.stats.highestCombo, 2);
+  assert.strictEqual(run.stats.fightsWon, 1);
+  run.openLocker('upgrade');
+  run.takeUpgrade(false);
+  assert.strictEqual(run.stats.upgrades, 0);
+  const saved = JSON.parse(JSON.stringify(run));
+  const loaded = Run.fromJSON(saved);
+  assert.deepStrictEqual(loaded.stats.toJSON(), run.stats.toJSON());
+  fight(loaded);
+  loaded.openLocker('upgrade');
+  loaded.takeUpgrade(true);
+  assert.deepStrictEqual(loaded.stats.toJSON(), { highestCombo: 2, fightsWon: 2, upgrades: 1, partial: false });
+
+  delete saved.stats;
+  const legacy = Run.fromJSON(saved);
+  assert.deepStrictEqual(legacy.stats.toJSON(), { highestCombo: 0, fightsWon: 0, upgrades: 0, partial: true });
+  fight(legacy);
+  assert.strictEqual(Run.fromJSON(JSON.parse(JSON.stringify(legacy))).stats.partial, true);
+  assert.strictEqual(legacy.stats.fightsWon, 1);
+  assert.strictEqual(new Run().stats.fightsWon, 0);
+
+  loaded.player.setHp(1);
+  loaded.startCombat(new L.EnemyGroup([new SyntaxBug()]));
+  loaded.endTurn();
+  assert.strictEqual(loaded.mode, 'lost');
+  assert.strictEqual(loaded.stats.fightsWon, 2);
+}
+
 // combat mechanics: block, pierce, execute, combo refund
 {
   const rng = new Random(9), bus = new EventBus(); const p = new Player(rng);
@@ -93,11 +150,15 @@ assert.throws(() => Run.fromJSON({ version: 99 }));
   const run = new Run({ rng: new Random(4) }), d = run.player.deck, n = d.size;
   for (const c of d.cards.filter(c => c.key === 'slash')) c.hack = new L.PowerHack();
   assert.throws(() => run.openLocker('upgrade'));
+  const auto = () => run.evolutions.find(e => e.result.key === 'autocomplete');
+  assert.deepStrictEqual([auto().hasBase, auto().baseBlocked, auto().hasItem, auto().hasMana, auto().ready], [false, true, true, true, false]);
   d.cards.find(c => c.key === 'slash').hack = null; run.openLocker('upgrade'); run.takeUpgrade(true);
   assert.strictEqual(d.size, n - 1); assert(d.cards.some(c => c.key === 'autocomplete' && c.evolved && c.cost === 3)); assert(!d.cards.some(c => c.key === 'focus'));
   d.addCard(CardLibrary.make('heavy')); d.addCard(CardLibrary.make('insight'));
-  assert(!run.evolutions.find(e => e.result.key === 'rubberduck').ready);           // cost 4 แต่พลังงานสูงสุด 3
-  run.player.level = 3; assert(run.evolutions.find(e => e.result.key === 'rubberduck').ready);
+  const rubberduck = () => run.evolutions.find(e => e.result.key === 'rubberduck');
+  assert.deepStrictEqual([rubberduck().hasBase, rubberduck().hasItem, rubberduck().hasMana, rubberduck().ready], [true, true, false, false]);
+  run.player.level = 3;
+  assert(rubberduck().hasMana && rubberduck().ready);
   run.player.level = 1; assert(run.evolutions.every(e => e.result.cost >= 3));
   // แฮ็ก: เลือกแล้วเปลี่ยนไม่ได้
   run.openLocker('hack'); const target = run.socketable[0], first = run.hackChoices[1];
