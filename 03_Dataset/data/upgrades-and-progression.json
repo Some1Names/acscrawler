@@ -1,0 +1,300 @@
+{
+  "hacks": [
+    {
+      "key": "power",
+      "name": "แฮ็กพลัง",
+      "description": "เพิ่มผลที่คูณได้ 50%",
+      "effectMultiplier": 1.5,
+      "compatibleCardKeys": [
+        "slash",
+        "heavy",
+        "cleave",
+        "pierce",
+        "whirl",
+        "execute",
+        "reckless",
+        "guard",
+        "bulwark",
+        "bandage",
+        "potion",
+        "insight",
+        "focus",
+        "surge",
+        "cram",
+        "ping",
+        "save",
+        "leech",
+        "loop",
+        "pair",
+        "recurse",
+        "firewall",
+        "feast",
+        "deploy",
+        "thesis",
+        "autocomplete",
+        "rubberduck",
+        "microservice",
+        "rootaccess",
+        "infinite",
+        "cloudnotes",
+        "pipeline",
+        "zerotrust"
+      ]
+    },
+    {
+      "key": "guard",
+      "name": "แฮ็กเกราะ",
+      "description": "ได้เกราะ 4 เมื่อเล่น",
+      "effectMultiplier": 1,
+      "compatibleCardKeys": [
+        "slash",
+        "heavy",
+        "cleave",
+        "pierce",
+        "whirl",
+        "execute",
+        "reckless",
+        "guard",
+        "bulwark",
+        "bandage",
+        "potion",
+        "insight",
+        "focus",
+        "surge",
+        "wild",
+        "cram",
+        "coder",
+        "barista",
+        "ping",
+        "save",
+        "leech",
+        "loop",
+        "pair",
+        "stall",
+        "exploit",
+        "blackout",
+        "recurse",
+        "firewall",
+        "feast",
+        "deploy",
+        "thesis",
+        "helper",
+        "autocomplete",
+        "rubberduck",
+        "microservice",
+        "rootaccess",
+        "infinite",
+        "cloudnotes",
+        "pipeline",
+        "zerotrust"
+      ]
+    },
+    {
+      "key": "draw",
+      "name": "แฮ็กจั่ว",
+      "description": "จั่ว 1 ใบเมื่อเล่น",
+      "effectMultiplier": 1,
+      "compatibleCardKeys": [
+        "slash",
+        "heavy",
+        "cleave",
+        "pierce",
+        "whirl",
+        "execute",
+        "reckless",
+        "guard",
+        "bulwark",
+        "bandage",
+        "potion",
+        "insight",
+        "focus",
+        "surge",
+        "wild",
+        "cram",
+        "coder",
+        "barista",
+        "ping",
+        "save",
+        "leech",
+        "loop",
+        "pair",
+        "stall",
+        "exploit",
+        "blackout",
+        "recurse",
+        "firewall",
+        "feast",
+        "deploy",
+        "thesis",
+        "helper",
+        "autocomplete",
+        "rubberduck",
+        "microservice",
+        "rootaccess",
+        "infinite",
+        "cloudnotes",
+        "pipeline",
+        "zerotrust"
+      ]
+    },
+    {
+      "key": "mana",
+      "name": "แฮ็กพลังงาน",
+      "description": "ได้พลังงาน 1 เมื่อเล่น",
+      "effectMultiplier": 1,
+      "compatibleCardKeys": [
+        "slash",
+        "heavy",
+        "cleave",
+        "pierce",
+        "whirl",
+        "execute",
+        "reckless",
+        "guard",
+        "bulwark",
+        "bandage",
+        "potion",
+        "insight",
+        "focus",
+        "surge",
+        "wild",
+        "cram",
+        "coder",
+        "barista",
+        "ping",
+        "save",
+        "leech",
+        "loop",
+        "pair",
+        "stall",
+        "exploit",
+        "blackout",
+        "recurse",
+        "firewall",
+        "feast",
+        "deploy",
+        "thesis",
+        "helper",
+        "autocomplete",
+        "rubberduck",
+        "microservice",
+        "rootaccess",
+        "infinite",
+        "cloudnotes",
+        "pipeline",
+        "zerotrust"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "cardKey": "coder",
+      "className": "CoderFriend",
+      "name": "เพื่อนสายโค้ด",
+      "triggerCardType": "attack",
+      "description": "โจมตีเพิ่ม 3 ทุกครั้งที่เล่นการ์ดแดง"
+    },
+    {
+      "cardKey": "barista",
+      "className": "BaristaFriend",
+      "name": "บาริสต้า",
+      "triggerCardType": "utility",
+      "description": "ได้พลังงาน 1 ทุกครั้งที่เล่นการ์ดม่วง"
+    },
+    {
+      "cardKey": "helper",
+      "className": "AssistantFriend",
+      "name": "พี่ TA",
+      "triggerCardType": "block",
+      "description": "เกราะ +3 ทุกครั้งที่เล่นการ์ดฟ้า"
+    }
+  ],
+  "shop": [
+    {
+      "key": "hp",
+      "name": "ร่างกายแข็งแรง",
+      "descriptionPerLevel": "HP สูงสุด +5",
+      "maxLevel": 5,
+      "upgradePrices": [
+        30,
+        60,
+        90,
+        120,
+        150
+      ]
+    },
+    {
+      "key": "power",
+      "name": "พิมพ์ไว",
+      "descriptionPerLevel": "ดาเมจ +5%",
+      "maxLevel": 5,
+      "upgradePrices": [
+        30,
+        60,
+        90,
+        120,
+        150
+      ]
+    },
+    {
+      "key": "gold",
+      "name": "ทุนการศึกษา",
+      "descriptionPerLevel": "เหรียญ +20%",
+      "maxLevel": 5,
+      "upgradePrices": [
+        30,
+        60,
+        90,
+        120,
+        150
+      ]
+    }
+  ],
+  "progression": [
+    {
+      "level": 1,
+      "maxMana": 3,
+      "xpToNext": 35
+    },
+    {
+      "level": 2,
+      "maxMana": 3,
+      "xpToNext": 50
+    },
+    {
+      "level": 3,
+      "maxMana": 4,
+      "xpToNext": 65
+    },
+    {
+      "level": 4,
+      "maxMana": 4,
+      "xpToNext": 80
+    },
+    {
+      "level": 5,
+      "maxMana": 5,
+      "xpToNext": 95
+    },
+    {
+      "level": 6,
+      "maxMana": 5,
+      "xpToNext": 110
+    },
+    {
+      "level": 7,
+      "maxMana": 6,
+      "xpToNext": 125
+    },
+    {
+      "level": 8,
+      "maxMana": 6,
+      "xpToNext": 140
+    },
+    {
+      "level": 9,
+      "maxMana": 7,
+      "xpToNext": 155
+    }
+  ]
+}

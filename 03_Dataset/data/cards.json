@@ -1,0 +1,726 @@
+[
+  {
+    "key": "slash",
+    "name": "พิมพ์โค้ด",
+    "className": "AttackCard",
+    "cost": 1,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 6",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 6,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "heavy",
+    "name": "ดีบัก",
+    "className": "AttackCard",
+    "cost": 2,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 11",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 11,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "cleave",
+    "name": "รีแฟกเตอร์",
+    "className": "AttackCard",
+    "cost": 2,
+    "type": "attack",
+    "target": "all",
+    "text": "ดาเมจ 5 ทุกตัว",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 5,
+      "pierce": false,
+      "all": true
+    }
+  },
+  {
+    "key": "pierce",
+    "name": "เบรกพอยต์",
+    "className": "AttackCard",
+    "cost": 3,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 15 (ทะลุเกราะ)",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 5,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 15,
+      "pierce": true,
+      "all": false
+    }
+  },
+  {
+    "key": "whirl",
+    "name": "ฟอร์ซพุช",
+    "className": "AttackCard",
+    "cost": 4,
+    "type": "attack",
+    "target": "all",
+    "text": "ดาเมจ 10 ทุกตัว",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 7,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 10,
+      "pierce": false,
+      "all": true
+    }
+  },
+  {
+    "key": "execute",
+    "name": "คิลโปรเซส",
+    "className": "ExecuteCard",
+    "cost": 3,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 12 (x2 ถ้าศัตรู HP < 50%)",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 5,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 12,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "reckless",
+    "name": "โต้รุ่ง",
+    "className": "RecklessCard",
+    "cost": 1,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 12 แต่เสีย HP 3",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 12,
+      "pierce": false,
+      "all": false,
+      "selfCost": 3
+    }
+  },
+  {
+    "key": "guard",
+    "name": "จดเลกเชอร์",
+    "className": "BlockCard",
+    "cost": 1,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 6",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 6
+    }
+  },
+  {
+    "key": "bulwark",
+    "name": "ยูนิตเทสต์",
+    "className": "BlockCard",
+    "cost": 2,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 13",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 13
+    }
+  },
+  {
+    "key": "bandage",
+    "name": "ขนมรองท้อง",
+    "className": "HealCard",
+    "cost": 1,
+    "type": "heal",
+    "target": "self",
+    "text": "ฟื้น HP 5",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 5
+    }
+  },
+  {
+    "key": "potion",
+    "name": "งีบหลับ",
+    "className": "HealCard",
+    "cost": 2,
+    "type": "heal",
+    "target": "self",
+    "text": "ฟื้น HP 12",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 12
+    }
+  },
+  {
+    "key": "insight",
+    "name": "อ่านชีท",
+    "className": "DrawCard",
+    "cost": 1,
+    "type": "utility",
+    "target": "self",
+    "text": "จั่วการ์ด 2 ใบ",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "n": 2
+    }
+  },
+  {
+    "key": "focus",
+    "name": "ตั้งสมาธิ",
+    "className": "DrawCard",
+    "cost": 0,
+    "type": "utility",
+    "target": "self",
+    "text": "จั่วการ์ด 1 ใบ",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "n": 1
+    }
+  },
+  {
+    "key": "surge",
+    "name": "กาแฟเข้ม",
+    "className": "ManaCard",
+    "cost": 2,
+    "type": "utility",
+    "target": "self",
+    "text": "ได้พลังงาน 2",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "n": 2
+    }
+  },
+  {
+    "key": "wild",
+    "name": "การ์ดว่าง",
+    "className": "WildCard",
+    "cost": 0,
+    "type": "wild",
+    "target": "self",
+    "text": "แทนค่าถัดไปในคอมโบ",
+    "evolved": false,
+    "rare": true,
+    "wild": true,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 0.3,
+    "effect": {}
+  },
+  {
+    "key": "cram",
+    "name": "ติวเข้ม",
+    "className": "BuffCard",
+    "cost": 1,
+    "type": "utility",
+    "target": "self",
+    "text": "ดาเมจ +25% ทั้งการต่อสู้",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "pct": 25
+    }
+  },
+  {
+    "key": "coder",
+    "name": "เพื่อนสายโค้ด",
+    "className": "CompanionCard",
+    "cost": 1,
+    "type": "friend",
+    "target": "self",
+    "text": "โจมตีเพิ่ม 3 ทุกครั้งที่เล่นการ์ดแดง",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {}
+  },
+  {
+    "key": "barista",
+    "name": "บาริสต้า",
+    "className": "CompanionCard",
+    "cost": 2,
+    "type": "friend",
+    "target": "self",
+    "text": "ได้พลังงาน 1 ทุกครั้งที่เล่นการ์ดม่วง",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {}
+  },
+  {
+    "key": "ping",
+    "name": "ปิง",
+    "className": "AttackCard",
+    "cost": 0,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 3",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 3,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "save",
+    "name": "เซฟงาน",
+    "className": "BlockCard",
+    "cost": 0,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 3",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 3
+    }
+  },
+  {
+    "key": "leech",
+    "name": "ลอกการบ้าน",
+    "className": "LifestealCard",
+    "cost": 1,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 6 ฟื้น HP ครึ่งหนึ่ง",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 6,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "loop",
+    "name": "วนลูป",
+    "className": "MultiHitCard",
+    "cost": 1,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 2 x 4 ครั้ง",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 2,
+      "pierce": false,
+      "all": false,
+      "hits": 4
+    }
+  },
+  {
+    "key": "pair",
+    "name": "แพร์โค้ด",
+    "className": "HybridCard",
+    "cost": 2,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 8 และเกราะ 8",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 8,
+      "pierce": false,
+      "all": false,
+      "guard": 8
+    }
+  },
+  {
+    "key": "stall",
+    "name": "ดองงาน",
+    "className": "StatusCard",
+    "cost": 1,
+    "type": "utility",
+    "target": "enemy",
+    "text": "อ่อนแรง 2 เทิร์น",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "status": "weak",
+      "turns": 2,
+      "all": false
+    }
+  },
+  {
+    "key": "exploit",
+    "name": "หาช่องโหว่",
+    "className": "StatusCard",
+    "cost": 1,
+    "type": "utility",
+    "target": "enemy",
+    "text": "เปราะบาง 2 เทิร์น",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {
+      "status": "vuln",
+      "turns": 2,
+      "all": false
+    }
+  },
+  {
+    "key": "blackout",
+    "name": "ไฟดับ",
+    "className": "StatusCard",
+    "cost": 2,
+    "type": "utility",
+    "target": "all",
+    "text": "อ่อนแรง 2 เทิร์น",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 3,
+    "rewardWeight": 1,
+    "effect": {
+      "status": "weak",
+      "turns": 2,
+      "all": true
+    }
+  },
+  {
+    "key": "recurse",
+    "name": "รีเคอร์ชัน",
+    "className": "RecursionCard",
+    "cost": 3,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 14 (+5 ต่อข้อคอมโบ)",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 5,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 14,
+      "pierce": false,
+      "all": false,
+      "per": 5
+    }
+  },
+  {
+    "key": "firewall",
+    "name": "ไฟร์วอลล์",
+    "className": "BlockCard",
+    "cost": 3,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 22",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 5,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 22
+    }
+  },
+  {
+    "key": "feast",
+    "name": "บุฟเฟต์",
+    "className": "HealCard",
+    "cost": 3,
+    "type": "heal",
+    "target": "self",
+    "text": "ฟื้น HP 20",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 5,
+    "rewardWeight": 1,
+    "effect": {
+      "v": 20
+    }
+  },
+  {
+    "key": "deploy",
+    "name": "ดีพลอย",
+    "className": "AttackCard",
+    "cost": 4,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 34",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 7,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 34,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "thesis",
+    "name": "ธีสิส",
+    "className": "AttackCard",
+    "cost": 5,
+    "type": "attack",
+    "target": "all",
+    "text": "ดาเมจ 30 ทุกตัว",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 9,
+    "rewardWeight": 1,
+    "effect": {
+      "dmg": 30,
+      "pierce": false,
+      "all": true
+    }
+  },
+  {
+    "key": "helper",
+    "name": "พี่ TA",
+    "className": "CompanionCard",
+    "cost": 1,
+    "type": "friend",
+    "target": "self",
+    "text": "เกราะ +3 ทุกครั้งที่เล่นการ์ดฟ้า",
+    "evolved": false,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": 1,
+    "rewardWeight": 1,
+    "effect": {}
+  },
+  {
+    "key": "autocomplete",
+    "name": "ออโต้โค้ด",
+    "className": "AttackCard",
+    "cost": 3,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 26",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 26,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "rubberduck",
+    "name": "เป็ดดีบัก",
+    "className": "AttackCard",
+    "cost": 4,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 38 (ทะลุเกราะ)",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 38,
+      "pierce": true,
+      "all": false
+    }
+  },
+  {
+    "key": "microservice",
+    "name": "ไมโครแอป",
+    "className": "AttackCard",
+    "cost": 4,
+    "type": "attack",
+    "target": "all",
+    "text": "ดาเมจ 22 ทุกตัว",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 22,
+      "pierce": false,
+      "all": true
+    }
+  },
+  {
+    "key": "rootaccess",
+    "name": "รูทแอ็กเซส",
+    "className": "ExecuteCard",
+    "cost": 5,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 46 (x2 ถ้าศัตรู HP < 50%)",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 46,
+      "pierce": false,
+      "all": false
+    }
+  },
+  {
+    "key": "infinite",
+    "name": "ลูปอนันต์",
+    "className": "MultiHitCard",
+    "cost": 4,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 6 x 6 ครั้ง",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 6,
+      "pierce": false,
+      "all": false,
+      "hits": 6
+    }
+  },
+  {
+    "key": "cloudnotes",
+    "name": "โน้ตคลาวด์",
+    "className": "BlockCard",
+    "cost": 3,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 26",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "v": 26
+    }
+  },
+  {
+    "key": "pipeline",
+    "name": "ไปป์ไลน์",
+    "className": "BlockCard",
+    "cost": 4,
+    "type": "block",
+    "target": "self",
+    "text": "ได้เกราะ 40",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "v": 40
+    }
+  },
+  {
+    "key": "zerotrust",
+    "name": "ซีโร่ทรัสต์",
+    "className": "HybridCard",
+    "cost": 5,
+    "type": "attack",
+    "target": "enemy",
+    "text": "ดาเมจ 30 และเกราะ 30",
+    "evolved": true,
+    "rare": false,
+    "wild": false,
+    "rewardUnlockLevel": null,
+    "rewardWeight": null,
+    "effect": {
+      "dmg": 30,
+      "pierce": false,
+      "all": false,
+      "guard": 30
+    }
+  }
+]

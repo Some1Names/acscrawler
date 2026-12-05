@@ -1,0 +1,107 @@
+{
+  "hpGrowthPerFloor": 0.14,
+  "strengthGrowthPerFloor": 0.08,
+  "enemies": [
+    {
+      "key": "SyntaxBug",
+      "name": "บั๊กซินแทกซ์",
+      "baseHp": 17,
+      "icon": "🐞",
+      "intentSelection": "randomChoice",
+      "baseIntents": [
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 6",
+          "value": 6
+        },
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 8",
+          "value": 8
+        },
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 10",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "key": "GhostTeammate",
+      "name": "เพื่อนกลุ่มผี",
+      "baseHp": 40,
+      "icon": "👻",
+      "intentSelection": "repeatInOrder",
+      "baseIntents": [
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 10",
+          "value": 10
+        },
+        {
+          "className": "BlockIntent",
+          "label": "ตั้งรับ 8",
+          "value": 8
+        },
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 14",
+          "value": 14
+        }
+      ]
+    },
+    {
+      "key": "DeadlineDemon",
+      "name": "ปีศาจเดดไลน์",
+      "baseHp": 46,
+      "icon": "⏰",
+      "intentSelection": "randomChoice",
+      "baseIntents": [
+        {
+          "className": "DrainIntent",
+          "label": "ดูดพลังชีวิต 9",
+          "value": 9
+        },
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 11",
+          "value": 11
+        },
+        {
+          "className": "BlockIntent",
+          "label": "ตั้งรับ 6",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "key": "FinalExam",
+      "name": "ข้อสอบไฟนอล",
+      "baseHp": 190,
+      "icon": "📝",
+      "intentSelection": "repeatInOrder",
+      "baseIntents": [
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 15",
+          "value": 15
+        },
+        {
+          "className": "BlockIntent",
+          "label": "ตั้งรับ 14",
+          "value": 14
+        },
+        {
+          "className": "AttackIntent",
+          "label": "โจมตี 26",
+          "value": 26
+        },
+        {
+          "className": "DrainIntent",
+          "label": "ดูดพลังชีวิต 11",
+          "value": 11
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "floors": [
+    {
+      "floor": 1,
+      "name": "ห้องเรียน",
+      "generators": [
+        {
+          "key": "maze",
+          "className": "MazeGenerator",
+          "mapSize": 11
+        },
+        {
+          "key": "rooms",
+          "className": "RoomsGenerator",
+          "mapSize": 15
+        }
+      ],
+      "enemyGroupCount": 4,
+      "lockerCount": 2,
+      "enemyPool": [
+        "SyntaxBug",
+        "SyntaxBug",
+        "GhostTeammate"
+      ],
+      "exitBoss": null
+    },
+    {
+      "floor": 2,
+      "name": "ห้องสมุด",
+      "generators": [
+        {
+          "key": "rooms",
+          "className": "RoomsGenerator",
+          "mapSize": 15
+        },
+        {
+          "key": "ring",
+          "className": "RingGenerator",
+          "mapSize": 13
+        }
+      ],
+      "enemyGroupCount": 4,
+      "lockerCount": 2,
+      "enemyPool": [
+        "SyntaxBug",
+        "GhostTeammate",
+        "GhostTeammate"
+      ],
+      "exitBoss": null
+    },
+    {
+      "floor": 3,
+      "name": "โรงอาหาร",
+      "generators": [
+        {
+          "key": "hall",
+          "className": "HallGenerator",
+          "mapSize": 11
+        },
+        {
+          "key": "rooms",
+          "className": "RoomsGenerator",
+          "mapSize": 15
+        }
+      ],
+      "enemyGroupCount": 5,
+      "lockerCount": 2,
+      "enemyPool": [
+        "SyntaxBug",
+        "SyntaxBug",
+        "GhostTeammate",
+        "DeadlineDemon"
+      ],
+      "exitBoss": null
+    },
+    {
+      "floor": 4,
+      "name": "ห้องแล็บคอม",
+      "generators": [
+        {
+          "key": "ring",
+          "className": "RingGenerator",
+          "mapSize": 13
+        },
+        {
+          "key": "maze",
+          "className": "MazeGenerator",
+          "mapSize": 11
+        }
+      ],
+      "enemyGroupCount": 5,
+      "lockerCount": 2,
+      "enemyPool": [
+        "SyntaxBug",
+        "GhostTeammate",
+        "DeadlineDemon",
+        "DeadlineDemon"
+      ],
+      "exitBoss": null
+    },
+    {
+      "floor": 5,
+      "name": "ห้องสอบ",
+      "generators": [
+        {
+          "key": "maze",
+          "className": "MazeGenerator",
+          "mapSize": 11
+        },
+        {
+          "key": "hall",
+          "className": "HallGenerator",
+          "mapSize": 11
+        },
+        {
+          "key": "ring",
+          "className": "RingGenerator",
+          "mapSize": 13
+        }
+      ],
+      "enemyGroupCount": 4,
+      "lockerCount": 2,
+      "enemyPool": [
+        "GhostTeammate",
+        "DeadlineDemon"
+      ],
+      "exitBoss": "FinalExam"
+    }
+  ],
+  "directionOffsets": [
+    [
+      0,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      -1,
+      0
+    ]
+  ]
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "key": "dev",
+    "className": "DeveloperRole",
+    "name": "สายโค้ด",
+    "ability": "สมดุล HP +2 หลังชนะทุกครั้ง",
+    "startingMaxHp": 70,
+    "starterCardKeys": [
+      "slash",
+      "slash",
+      "slash",
+      "guard",
+      "guard",
+      "focus"
+    ],
+    "damageMultiplier": 1,
+    "goldMultiplier": 1,
+    "extraHealAfterWin": 2,
+    "firstTurnBlock": 0,
+    "firstTurnHandSize": 5
+  },
+  {
+    "key": "sec",
+    "className": "SecurityRole",
+    "name": "สายซีเคียวริตี้",
+    "ability": "เริ่มสู้พร้อมเกราะ 5",
+    "startingMaxHp": 78,
+    "starterCardKeys": [
+      "slash",
+      "slash",
+      "guard",
+      "guard",
+      "save",
+      "exploit"
+    ],
+    "damageMultiplier": 1,
+    "goldMultiplier": 1,
+    "extraHealAfterWin": 0,
+    "firstTurnBlock": 5,
+    "firstTurnHandSize": 5
+  },
+  {
+    "key": "lead",
+    "className": "LeaderRole",
+    "name": "หัวหน้ากลุ่ม",
+    "ability": "เหรียญ +25% มีเพื่อนในสำรับ",
+    "startingMaxHp": 74,
+    "starterCardKeys": [
+      "slash",
+      "slash",
+      "guard",
+      "guard",
+      "coder",
+      "helper",
+      "ping"
+    ],
+    "damageMultiplier": 1,
+    "goldMultiplier": 1.25,
+    "extraHealAfterWin": 0,
+    "firstTurnBlock": 0,
+    "firstTurnHandSize": 5
+  },
+  {
+    "key": "owl",
+    "className": "NightOwlRole",
+    "name": "สายโต้รุ่ง",
+    "ability": "ดาเมจ +25% แต่ HP น้อย",
+    "startingMaxHp": 62,
+    "starterCardKeys": [
+      "slash",
+      "reckless",
+      "reckless",
+      "leech",
+      "guard",
+      "guard",
+      "ping"
+    ],
+    "damageMultiplier": 1.25,
+    "goldMultiplier": 1,
+    "extraHealAfterWin": 0,
+    "firstTurnBlock": 0,
+    "firstTurnHandSize": 5
+  },
+  {
+    "key": "res",
+    "className": "ResearcherRole",
+    "name": "สายวิจัย",
+    "ability": "เทิร์นแรกจั่วเพิ่ม 2 ใบ",
+    "startingMaxHp": 66,
+    "starterCardKeys": [
+      "slash",
+      "slash",
+      "loop",
+      "guard",
+      "guard",
+      "stall",
+      "insight",
+      "focus"
+    ],
+    "damageMultiplier": 1,
+    "goldMultiplier": 1,
+    "extraHealAfterWin": 0,
+    "firstTurnBlock": 0,
+    "firstTurnHandSize": 7
+  }
+]

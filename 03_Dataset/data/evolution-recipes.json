@@ -1,0 +1,58 @@
+[
+  {
+    "baseCard": "slash",
+    "ingredientCard": "focus",
+    "resultCard": "autocomplete",
+    "minMaxMana": 3,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "heavy",
+    "ingredientCard": "insight",
+    "resultCard": "rubberduck",
+    "minMaxMana": 4,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "cleave",
+    "ingredientCard": "surge",
+    "resultCard": "microservice",
+    "minMaxMana": 4,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "execute",
+    "ingredientCard": "reckless",
+    "resultCard": "rootaccess",
+    "minMaxMana": 5,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "loop",
+    "ingredientCard": "ping",
+    "resultCard": "infinite",
+    "minMaxMana": 4,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "guard",
+    "ingredientCard": "bandage",
+    "resultCard": "cloudnotes",
+    "minMaxMana": 3,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "bulwark",
+    "ingredientCard": "potion",
+    "resultCard": "pipeline",
+    "minMaxMana": 4,
+    "requiresEmptyBaseHackSlot": true
+  },
+  {
+    "baseCard": "firewall",
+    "ingredientCard": "save",
+    "resultCard": "zerotrust",
+    "minMaxMana": 5,
+    "requiresEmptyBaseHackSlot": true
+  }
+]
