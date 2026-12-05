@@ -46,16 +46,21 @@ const CardBack = () => <span className="cardback"><b>ACS</b></span>;
 function HandCard({ card, i, n }: { card: Card; i: number; n: number }) {
   const { player } = game.run, poor = card.cost > player.mana, off = i - (n - 1) / 2, { combos } = preview(card, game);
   const hot = combos && !poor;
+  const [hovered, setHovered] = useState(false);
   return (
     <button
       className={`handcard ${hot ? 'combo' : ''}`} disabled={poor || (game.busy && game.enemyPhase)}
       style={{ '--rot': `${(off * 12) / Math.max(n, 4)}deg`, '--drop': `${Math.round((off * off * 40) / (n * n))}px`, '--i': i, '--n': n, zIndex: i } as CSSProperties}
-      onClick={e => { blurMouse(e); game.play(i); }}
+      onClick={e => { blurMouse(e); game.requestCard(card); }}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
     >
-      {hot && <em className="combo-tag">COMBO</em>}
-      <PixelCard className={`card ${card.type} ${card.evolved ? 'evolved' : ''}`} colors={GLITTER[card.type]} gap={6} pixelSize={3} speed={40} radius={0} glow={0} spotlight={0} noFocus intro={false} trigger={hot ? 'always' : 'hover'}>
-        <CardFace card={card} hint={i < 9 ? String(i + 1) : undefined} />
-      </PixelCard>
+      <span className="handcard-visual">
+        {hot && <em className="combo-tag">COMBO</em>}
+        <PixelCard className={`card ${card.type} ${card.evolved ? 'evolved' : ''}`} colors={GLITTER[card.type]} gap={6} pixelSize={3} speed={40} radius={0} glow={0} spotlight={0} noFocus intro={false} trigger={hot || (hovered && !poor) ? 'always' : 'hover'}>
+          <CardFace card={card} hint={i < 9 ? String(i + 1) : undefined} />
+        </PixelCard>
+      </span>
     </button>
   );
 }
@@ -106,10 +111,16 @@ function Plates() {
 }
 
 function ComboChain() {
-  const { combo } = game.run.player, next = combo.nextCost, chain = combo.chain;
+  const { combo, deck, mana } = game.run.player;
+  const next = combo.nextCost, chain = combo.chain;
+  const hand = deck.hand;
+  const first = hand.find(card => !card.wild && card.cost === 0);
+  const second = hand.find(card => card.cost === 1 && card.cost <= mana);
   return (
     <div className={`chain ${combo.level ? 'hot' : ''}`} aria-label={next === null ? 'ยังไม่มีคอมโบ' : `คอมโบ x${combo.multiplier} ต่อด้วยการ์ดค่า ${next}`}>
-      {next === null ? <span className="chain-tip">เล่นการ์ดไล่ค่าพลังงาน 0 → 1 → 2 เพื่อคูณพลัง</span> : (
+      {next === null ? <span className="chain-tip">{first && second
+        ? `${first.name} (0) → ${second.name} (1) ได้คอมโบ ×2`
+        : 'เล่นการ์ดที่ใช้พลังงานมากกว่าใบก่อนหน้า 1 เพื่อเพิ่มคอมโบ'}</span> : (
         <>
           {chain.slice(-8).map((c, i) => <i key={i} className={`link ${c === 'W' ? 'w' : ''}`}>{c}</i>)}
           <i className="link next">{next}</i>
@@ -163,7 +174,7 @@ function Table() {
   if (game.mode === 'combat' && combat) {
     const hand = deck.hand, hide = game.enemyPhase || combat.result !== null;
     return (
-      <div className="table">
+      <div className="table combat-table">
         <ComboChain />
         <div className="hand">{!hide && hand.map((c, i) => <HandCard key={cardId(c)} card={c} i={i} n={hand.length} />)}</div>
         <div className="endrow">
@@ -191,10 +202,10 @@ function Table() {
 
 const Dock = ({ version }: { version: number }) => <section className="dock"><Status /><Table /><MapBox version={version} /></section>;
 
-function Modal({ children, label, onClose }: { children: ReactNode; label: string; onClose?: () => void }) {
+function Modal({ children, label, onClose, className = '' }: { children: ReactNode; label: string; onClose?: () => void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close(); }, []);
-  return <dialog ref={ref} className="modal" aria-label={label} onCancel={e => { e.preventDefault(); onClose?.(); }}>{children}</dialog>;
+  return <dialog ref={ref} className={`modal ${className}`} aria-label={label} onCancel={e => { e.preventDefault(); onClose?.(); }}>{children}</dialog>;
 }
 
 function RewardCard({ card, i, onPick = () => game.pick(i) }: { card: Card; i: number; onPick?: () => void }) {
@@ -229,13 +240,13 @@ const MiniCard = ({ card, dim }: { card: Card; dim?: boolean }) => (
 function HackPicker() {
   const { chosenHack: hack, hackChoices } = game.run;
   if (!hack) return (
-    <Modal key="choose" label="เลือกแฮ็ก" onClose={() => game.applyHack(null)}>
+    <Modal key="choose" label="เลือกแฮ็ก" className="hack-modal" onClose={() => game.applyHack(null)}>
       <h2>แฮ็กในล็อกเกอร์</h2>
       <p className="sub">เลือก 1 อย่าง เลือกแล้วเปลี่ยนไม่ได้</p>
       <div className="hacks">
         {hackChoices.map((h, i) => <button key={h.key} className="pbtn hack" onClick={() => game.chooseHack(i)}><i className={`socket ${h.key}`} /><b>{h.name}</b><span>{h.text}</span></button>)}
       </div>
-      <button className="pbtn small" onClick={() => game.applyHack(null)}>ไม่รับแฮ็ก</button>
+      <button className="pbtn hack-skip" onClick={() => game.applyHack(null)}>ไม่รับแฮ็ก</button>
     </Modal>
   );
   return (
@@ -262,10 +273,16 @@ function Gift() {
 function Upgrade() {
   const e = game.run.evolutions[game.run.upgradeIndex!];
   return (
-    <Modal label="อัปเกรด" onClose={() => game.takeUpgrade(false)}>
+    <Modal label="อัปเกรด" className="upgrade-modal" onClose={() => game.takeUpgrade(false)}>
       <h2>อัปเกรด!</h2>
       <p className="sub">ใช้การ์ด 2 ใบนี้รวมเป็นใบที่แรงกว่า</p>
-      <div className="recipe ready solo-recipe"><MiniCard card={e.base} /><b>+</b><MiniCard card={e.item} /><b>=</b><MiniCard card={e.result} /></div>
+      <div className="recipe ready solo-recipe">
+        <div className="recipe-ingredients">
+          <MiniCard card={e.base} /><b aria-hidden="true">+</b><MiniCard card={e.item} />
+        </div>
+        <b className="recipe-equals" aria-hidden="true">=</b>
+        <MiniCard card={e.result} />
+      </div>
       <div className="btns"><button className="pbtn cta" onClick={() => game.takeUpgrade(true)}>อัปเกรด</button><button className="pbtn small" onClick={() => game.takeUpgrade(false)}>ไม่อัปเกรด</button></div>
     </Modal>
   );

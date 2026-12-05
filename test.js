@@ -105,6 +105,30 @@ assert.throws(() => Run.fromJSON({ version: 99 }));
   run.chooseHack(1); assert.throws(() => run.chooseHack(0)); assert.strictEqual(run.hackChoices.length, 0);
   run.applyHack(target); assert.strictEqual(target.hack, first); assert(!run.socketable.includes(target)); assert.strictEqual(run.mode, 'explore');
 }
+// Power Hack is offered only with a compatible target; other hacks still work on status cards.
+{
+  const run = new Run({ rng: new Random(3) }), deck = run.player.deck;
+  const attack = deck.cards.find(card => card.key === 'slash');
+  const status = CardLibrary.make('stall');
+  deck.addCard(status);
+  const power = new L.PowerHack();
+  run.mode = 'hack';
+  run.hackChoices = [power];
+  run.chooseHack(0);
+  assert(run.socketable.includes(attack));
+  assert(!run.socketable.includes(status));
+  assert.throws(() => run.applyHack(status));
+  run.applyHack(attack);
+  assert.strictEqual(attack.hack, power);
+
+  for (const card of deck.cards) if (card !== status) deck.removeCard(card);
+  run.openLocker('hack');
+  assert.strictEqual(run.hackChoices.length, 3);
+  assert(!run.hackChoices.some(hack => hack.key === 'power'));
+  run.chooseHack(0);
+  run.applyHack(status);
+  assert(status.hack);
+}
 // ล็อกเกอร์: ครบ 3 แบบ และอัปเกรดต้องมีการ์ดครบ
 {
   const kinds = new Set();

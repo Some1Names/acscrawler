@@ -137,10 +137,18 @@ class BaristaFriend extends Companion {
 /* แฮ็ก: ใส่ในช่องของการ์ดเพื่อเพิ่มความสามารถ */
 class Hack {
   constructor(key, name, text) { if (new.target === Hack) throw new TypeError('Hack is abstract'); this.key = key; this.name = name; this.text = text; }
+  supports(card) { return true; }
   scale() { return 1; }
   afterPlay(ctx) {}
 }
-class PowerHack extends Hack { constructor() { super('power', 'แฮ็กพลัง', 'ผลของการ์ด +50%'); } scale() { return 1.5; } }
+class PowerHack extends Hack {
+  constructor() { super('power', 'แฮ็กพลัง', 'เพิ่มผลที่คูณได้ 50%'); }
+  supports(card) {
+    return card instanceof AttackCard || card instanceof BlockCard || card instanceof HealCard
+      || card instanceof DrawCard || card instanceof ManaCard || card instanceof BuffCard;
+  }
+  scale() { return 1.5; }
+}
 class GuardHack extends Hack { constructor() { super('guard', 'แฮ็กเกราะ', 'ได้เกราะ 4 เมื่อเล่น'); } afterPlay({ player, combat }) { player.gainBlock(4); combat.emit({ type: 'block', target: player, amount: 4 }); } }
 class DrawHack extends Hack { constructor() { super('draw', 'แฮ็กจั่ว', 'จั่ว 1 ใบเมื่อเล่น'); } afterPlay({ player, combat }) { combat.emit({ type: 'draw', amount: player.deck.drawCards(1) }); } }
 class ManaHack extends Hack { constructor() { super('mana', 'แฮ็กพลังงาน', 'ได้พลังงาน 1 เมื่อเล่น'); } afterPlay({ player, combat }) { player.mana = Math.min(9, player.mana + 1); combat.emit({ type: 'mana', amount: 1 }); } }
@@ -703,7 +711,9 @@ class Run {
   #resume() { this.mode = 'explore'; this.combat = null; this.#checkExit(); }
 
     /* ล็อกเกอร์: สุ่ม การ์ดฟรี / แฮ็ก / อัปเกรด (เฉพาะเมื่อมีการ์ดครบ) */
-  get socketable() { return this.player.deck.cards.filter(c => !c.hack); }
+  get socketable() {
+    return this.player.deck.cards.filter(c => !c.hack && (!this.chosenHack || this.chosenHack.supports(c)));
+  }
   get lockerOptions() {
     const o = ['gift'];
     if (this.socketable.length) o.push('hack');
@@ -714,7 +724,12 @@ class Run {
     if (!this.lockerOptions.includes(kind)) throw new Error('ล็อกเกอร์นี้เปิดแบบนั้นไม่ได้');
     this.removeEntity(); this.mode = kind;
     if (kind === 'gift') this.gift = CardLibrary.rewardChoices(this.rng, 1, this.player.level)[0];
-    else if (kind === 'hack') { this.chosenHack = null; this.hackChoices = this.rng.shuffle(Object.keys(HACK_TYPES)).slice(0, 3).map(makeHack); }
+    else if (kind === 'hack') {
+      this.chosenHack = null;
+      const cards = this.socketable;
+      this.hackChoices = this.rng.shuffle(Object.keys(HACK_TYPES)).map(makeHack)
+        .filter(hack => cards.some(card => hack.supports(card))).slice(0, 3);
+    }
     else this.upgradeIndex = this.rng.pick(this.evolutions.map((e, i) => e.ready ? i : -1).filter(i => i >= 0));
     this.emit({ type: 'locker', source: kind });
   }
