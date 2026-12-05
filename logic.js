@@ -6,7 +6,7 @@
  *  Combatant (abstract)    Player  |  Enemy ─ SyntaxBug / GhostTeammate / DeadlineDemon / FinalExam
  *  Intent (abstract)       AttackIntent / BlockIntent / DrainIntent        (Strategy)
  *  MapEntity (abstract)    EnemyGroup / Locker / CoffeeMachine                   (onEnter polymorphism)
- *  Deck, ComboTracker, Combat, DungeonMap, Run  (+ EventBus = Observer)
+ *  Deck, ComboTracker, Combat, DungeonMap, Run, RunStats (+ EventBus = Observer)
  * ===================================================================== */
 
 class Random {
@@ -137,10 +137,18 @@ class BaristaFriend extends Companion {
 /* แฮ็ก: ใส่ในช่องของการ์ดเพื่อเพิ่มความสามารถ */
 class Hack {
   constructor(key, name, text) { if (new.target === Hack) throw new TypeError('Hack is abstract'); this.key = key; this.name = name; this.text = text; }
+  supports(card) { return true; }
   scale() { return 1; }
   afterPlay(ctx) {}
 }
-class PowerHack extends Hack { constructor() { super('power', 'แฮ็กพลัง', 'ผลของการ์ด +50%'); } scale() { return 1.5; } }
+class PowerHack extends Hack {
+  constructor() { super('power', 'แฮ็กพลัง', 'เพิ่มผลที่คูณได้ 50%'); }
+  supports(card) {
+    return card instanceof AttackCard || card instanceof BlockCard || card instanceof HealCard
+      || card instanceof DrawCard || card instanceof ManaCard || card instanceof BuffCard;
+  }
+  scale() { return 1.5; }
+}
 class GuardHack extends Hack { constructor() { super('guard', 'แฮ็กเกราะ', 'ได้เกราะ 4 เมื่อเล่น'); } afterPlay({ player, combat }) { player.gainBlock(4); combat.emit({ type: 'block', target: player, amount: 4 }); } }
 class DrawHack extends Hack { constructor() { super('draw', 'แฮ็กจั่ว', 'จั่ว 1 ใบเมื่อเล่น'); } afterPlay({ player, combat }) { combat.emit({ type: 'draw', amount: player.deck.drawCards(1) }); } }
 class ManaHack extends Hack { constructor() { super('mana', 'แฮ็กพลังงาน', 'ได้พลังงาน 1 เมื่อเล่น'); } afterPlay({ player, combat }) { player.mana = Math.min(9, player.mana + 1); combat.emit({ type: 'mana', amount: 1 }); } }
@@ -181,7 +189,7 @@ const CARD_DEFS = {
   thesis:   () => new AttackCard('ธีสิส', 5, 30, { all: true }),
   helper:   () => new CompanionCard('พี่ TA', 1, () => new AssistantFriend(), 'เกราะ +3 ทุกครั้งที่เล่นการ์ดฟ้า'),
 };
-/* การ์ดวิวัฒนาการ: ได้จากห้องแล็บเท่านั้น */
+/* การ์ดวิวัฒนาการ: ได้จากสูตรอัปเกรดในล็อกเกอร์ */
 const EVOLVED_DEFS = {
   autocomplete: () => new AttackCard('ออโต้โค้ด', 3, 26),
   rubberduck:   () => new AttackCard('เป็ดดีบัก', 4, 38, { pierce: true }),
@@ -235,6 +243,16 @@ class Deck {
   discardHand() { this.#discard.push(...this.#hand); this.#hand = []; }
   addCard(card) { this.#discard.push(card); }
   get cards() { return [...this.#draw, ...this.#hand, ...this.#discard]; }
+  get summary() {
+    const groups = new Map();
+    for (const card of this.cards) {
+      const key = JSON.stringify([card.key ?? card.name, card.cost, card.hack?.key]);
+      const group = groups.get(key);
+      if (group) group.count++;
+      else groups.set(key, { card, count: 1 });
+    }
+    return [...groups.values()].sort((a, b) => a.card.cost - b.card.cost || a.card.name.localeCompare(b.card.name, 'th'));
+  }
   removeCard(card) {
     for (const pile of [this.#draw, this.#hand, this.#discard]) { const i = pile.indexOf(card); if (i >= 0) { pile.splice(i, 1); return true; } }
     return false;
@@ -624,11 +642,49 @@ class Profile {
   toJSON() { return { coins: this.#coins, levels: { ...this.#levels } }; }
 }
 
+/* Run statistics follow the same events that drive the UI. */
+class RunStats {
+  #highestCombo;
+  #fightsWon;
+  #upgrades;
+  #partial;
+
+  constructor(data) {
+    const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+    this.#highestCombo = count(data?.highestCombo);
+    this.#fightsWon = count(data?.fightsWon);
+    this.#upgrades = count(data?.upgrades);
+    this.#partial = data?.partial === true;
+  }
+
+  get highestCombo() { return this.#highestCombo; }
+  get fightsWon() { return this.#fightsWon; }
+  get upgrades() { return this.#upgrades; }
+  get partial() { return this.#partial; }
+
+  record(event) {
+    if (event.type === 'play' && event.hit) this.#highestCombo = Math.max(this.#highestCombo, event.mult);
+    else if (event.type === 'combatEnd' && event.result === 'won') this.#fightsWon++;
+    else if (event.type === 'evolve') this.#upgrades++;
+  }
+
+  toJSON() {
+    return {
+      highestCombo: this.#highestCombo,
+      fightsWon: this.#fightsWon,
+      upgrades: this.#upgrades,
+      partial: this.#partial,
+    };
+  }
+}
+
 /* ---------------- Run (state machine) ---------------- */
 class Run {
   static MAX_FLOOR = LEVELS.length;
   constructor({ rng = new Random(), profile = null, role = ROLES[0] } = {}) {
     this.rng = rng; this.bus = new EventBus(); this.player = new Player(rng, role);
+    this.stats = new RunStats();
+    this.bus.on(event => this.stats.record(event));
     this.floor = 1; this.dir = 1; this.mode = 'explore'; this.combat = null; this.rewardChoices = []; this.rewardSource = null;
     this.hackChoices = []; this.chosenHack = null; this.gift = null; this.upgradeIndex = null; if (profile) profile.applyTo(this.player);
     this.#loadFloor();
@@ -644,13 +700,14 @@ class Run {
   get canSave() { return this.mode === 'explore'; }       // บันทึกได้เฉพาะตอนเดินสำรวจ
   toJSON() {
     if (!this.canSave) throw new Error('บันทึกได้เฉพาะตอนเดินสำรวจ');
-    return { version: 4, rng: this.rng.state, floor: this.floor, x: this.x, y: this.y, dir: this.dir, player: this.player.toJSON(), map: this.map.toJSON() };
+    return { version: 4, rng: this.rng.state, floor: this.floor, x: this.x, y: this.y, dir: this.dir, player: this.player.toJSON(), map: this.map.toJSON(), stats: this.stats.toJSON() };
   }
   static fromJSON(data) {
     if (data?.version !== 4) throw new Error('ไฟล์เซฟไม่ถูกต้อง');
     const rng = new Random(0), run = new Run({ rng });
     run.player = Player.fromJSON(data.player, rng); run.map = DungeonMap.fromJSON(data.map);
     run.floor = data.floor; run.x = data.x; run.y = data.y; run.dir = data.dir;
+    run.stats = new RunStats(data.stats ?? { partial: true });
     rng.state = data.rng;                                  // คืนสถานะสุ่มเป็นขั้นสุดท้าย
     return run;
   }
@@ -703,7 +760,9 @@ class Run {
   #resume() { this.mode = 'explore'; this.combat = null; this.#checkExit(); }
 
     /* ล็อกเกอร์: สุ่ม การ์ดฟรี / แฮ็ก / อัปเกรด (เฉพาะเมื่อมีการ์ดครบ) */
-  get socketable() { return this.player.deck.cards.filter(c => !c.hack); }
+  get socketable() {
+    return this.player.deck.cards.filter(c => !c.hack && (!this.chosenHack || this.chosenHack.supports(c)));
+  }
   get lockerOptions() {
     const o = ['gift'];
     if (this.socketable.length) o.push('hack');
@@ -714,7 +773,12 @@ class Run {
     if (!this.lockerOptions.includes(kind)) throw new Error('ล็อกเกอร์นี้เปิดแบบนั้นไม่ได้');
     this.removeEntity(); this.mode = kind;
     if (kind === 'gift') this.gift = CardLibrary.rewardChoices(this.rng, 1, this.player.level)[0];
-    else if (kind === 'hack') { this.chosenHack = null; this.hackChoices = this.rng.shuffle(Object.keys(HACK_TYPES)).slice(0, 3).map(makeHack); }
+    else if (kind === 'hack') {
+      this.chosenHack = null;
+      const cards = this.socketable;
+      this.hackChoices = this.rng.shuffle(Object.keys(HACK_TYPES)).map(makeHack)
+        .filter(hack => cards.some(card => hack.supports(card))).slice(0, 3);
+    }
     else this.upgradeIndex = this.rng.pick(this.evolutions.map((e, i) => e.ready ? i : -1).filter(i => i >= 0));
     this.emit({ type: 'locker', source: kind });
   }
@@ -745,20 +809,30 @@ class Run {
     this.hackChoices = []; this.chosenHack = null; this.#resume();
   }
   /* อัปเกรด: การ์ดหลัก (ช่องแฮ็กว่าง) + การ์ดส่วนผสม → การ์ดวิวัฒนาการที่ใช้พลังงานสูง */
+  #recipeState(recipe, cards) {
+    const base = cards.find(card => card.key === recipe.base && !card.hack);
+    const item = cards.find(card => card.key === recipe.item && card !== base);
+    const result = CardLibrary.make(recipe.result);
+    return { base, item, result, hasMana: result.cost <= this.player.maxMana };
+  }
   get evolutions() {
     const cards = this.player.deck.cards;
-    return RECIPES.map(r => {
-      const base = cards.find(c => c.key === r.base && !c.hack), item = cards.find(c => c.key === r.item && c !== base);
-      return { base: CardLibrary.make(r.base), item: CardLibrary.make(r.item), result: CardLibrary.make(r.result), hasBase: !!base, hasItem: !!item, ready: !!(base && item) && CardLibrary.make(r.result).cost <= this.player.maxMana };
+    return RECIPES.map(recipe => {
+      const { base, item, result, hasMana } = this.#recipeState(recipe, cards);
+      return {
+        base: CardLibrary.make(recipe.base), item: CardLibrary.make(recipe.item), result,
+        hasBase: !!base, hasItem: !!item, hasMana, ready: !!(base && item && hasMana),
+        baseBlocked: !base && cards.some(card => card.key === recipe.base),
+      };
     });
   }
   #fuse(i) {
-    const r = RECIPES[i], { deck } = this.player, cards = deck.cards;
-    const base = cards.find(c => c.key === r.base && !c.hack), item = cards.find(c => c.key === r.item && c !== base);
+    const { deck } = this.player;
+    const { base, item, result, hasMana } = this.#recipeState(RECIPES[i], deck.cards);
     if (!base || !item) throw new Error('ส่วนผสมไม่ครบ');
-    deck.removeCard(base); deck.removeCard(item);
-    const card = CardLibrary.make(r.result); deck.addCard(card);
-    this.emit({ type: 'evolve', card });
+    if (!hasMana) throw new Error('พลังงานสูงสุดไม่พอ');
+    deck.removeCard(base); deck.removeCard(item); deck.addCard(result);
+    this.emit({ type: 'evolve', card: result });
   }
   #checkExit() {
     if (this.mode !== 'explore' || this.map.entityAt(this.x, this.y)) return;
@@ -771,5 +845,5 @@ class Run {
 if (typeof module !== 'undefined') {
   module.exports = { Random, EventBus, Card, AttackCard, ExecuteCard, RecklessCard, BlockCard, HealCard, DrawCard, ManaCard, WildCard, BuffCard, CompanionCard, Companion, CoderFriend, AssistantFriend, Hack, PowerHack, GuardHack, DrawHack, ManaHack, Profile, Role, ROLES, LEVELS, MapGenerator, MazeGenerator, RoomsGenerator, HallGenerator, RingGenerator, LifestealCard, MultiHitCard, HybridCard, StatusCard, RecursionCard, CardLibrary,
     Deck, ComboTracker, Combatant, Player, Intent, AttackIntent, BlockIntent, DrainIntent, Enemy, SyntaxBug, GhostTeammate, DeadlineDemon,
-    FinalExam, Combat, MapEntity, EnemyGroup, Locker, CoffeeMachine, DungeonMap, Run };
+    FinalExam, Combat, MapEntity, EnemyGroup, Locker, CoffeeMachine, DungeonMap, Run, RunStats };
 }

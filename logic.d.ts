@@ -21,11 +21,14 @@ export class Profile {
   static UPGRADES: Record<'hp' | 'power' | 'gold', { name: string; text: string }>; static MAX: number;
   constructor(data?: unknown); get coins(): number; level(k: string): number; cost(k: string): number; canBuy(k: string): boolean; buy(k: string): boolean; earn(n: number): void; refund(): void;
 }
-export interface Evolution { base: Card; item: Card; result: Card; hasBase: boolean; hasItem: boolean; ready: boolean }
+export interface Evolution {
+  base: Card; item: Card; result: Card;
+  hasBase: boolean; hasItem: boolean; hasMana: boolean; baseBlocked: boolean; ready: boolean;
+}
 export class Role { key: string; name: string; text: string; maxHp: number; starter: string[]; makeDeck(): Card[] }
 export const ROLES: Role[];
 export const LEVELS: { name: string }[];
-export class Deck { get cards(): Card[]; get hand(): Card[]; get drawCount(): number; get discardCount(): number; get size(): number }
+export class Deck { get cards(): Card[]; get summary(): { card: Card; count: number }[]; get hand(): Card[]; get drawCount(): number; get discardCount(): number; get size(): number }
 export class ComboTracker { get level(): number; get chain(): (number | 'W')[]; get multiplier(): number; get nextCost(): number | null }
 export class Combatant { name: string; maxHp: number; block: number; weak: number; vuln: number; get hp(): number; get alive(): boolean }
 export class Player extends Combatant { role: Role; level: number; xp: number; get xpToNext(): number; pendingPicks: number; coins: number; power: number; get maxMana(): number; mana: number; combo: ComboTracker; deck: Deck }
@@ -54,11 +57,17 @@ export interface GameEvent {
   type: string; floor?: number; turn?: number; card?: Card; hit?: boolean; mult?: number; enemy?: Enemy; target?: Combatant; companion?: Companion; status?: 'weak' | 'vuln';
   source?: unknown; amount?: number; absorbed?: number;
 }
+export class RunStats {
+  get highestCombo(): number;
+  get fightsWon(): number;
+  get upgrades(): number;
+  get partial(): boolean;
+}
 export class Run {
   constructor(o?: { profile?: Profile | null; role?: Role });
   hackChoices: Hack[]; get socketable(): Card[]; chosenHack: Hack | null; gift: Card | null; upgradeIndex: number | null; chooseHack(i: number): void; applyHack(c: Card): void; skipHack(): void; takeGift(t: boolean): void; takeUpgrade(t: boolean): void; get evolutions(): Evolution[];
   static MAX_FLOOR: number; static fromJSON(data: unknown): Run; toJSON(): unknown; get canSave(): boolean;
-  player: Player; floor: number; dir: number; x: number; y: number; mode: Mode; combat: Combat | null; map: DungeonMap;
+  player: Player; readonly stats: RunStats; floor: number; dir: number; x: number; y: number; mode: Mode; combat: Combat | null; map: DungeonMap;
   rewardChoices: Card[]; rewardSource: string | null;
   on(fn: (e: GameEvent) => void): void; turn(d: number): void; move(s: number): boolean;
   playCard(i: number, t: Enemy | null): void; endTurn(): void; pickReward(i: number | null): void;

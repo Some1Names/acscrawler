@@ -39,6 +39,7 @@ export class Game {
   private nextId = 1;
   private subs = new Set<() => void>();
   private queue: Step[] = [];
+  private pendingCards: { card: Card; target: Enemy | null }[] = [];
   private generation = 0;
 
   profile = loadProfile();
@@ -76,6 +77,7 @@ export class Game {
   private reset(run = new Run({ profile: this.profile, role: this.role })) {
     this.generation++;
     this.queue = [];
+    this.pendingCards = [];
     this.run = run;
     this.loadError = ''; this.levelUps = 0;
     this.run.on(this.capture);
@@ -127,6 +129,8 @@ export class Game {
     }
     if (this.run.combat && !this.selected?.alive) this.selected = this.run.combat.livingEnemies[0] ?? null;
     if (this.mode === 'explore') this.look();
+    if (this.mode !== 'combat') this.pendingCards = [];
+    if (played && this.playPendingCard()) return;
     this.notify();
     if (played && this.outOfMoves) {
       const turn = this.run.combat!.turn;
@@ -165,7 +169,7 @@ export class Game {
         if (e.source === 'coffee') this.toast = { id: this.nextId++, text: e.amount ? `กาแฟจากตู้ฟื้นพลัง +${e.amount} HP` : 'HP เต็มอยู่แล้ว' };
         if (e.amount) {
           this.say(`${n} ฟื้น ${e.amount} HP`, 'good');
-          this.pop(e.target!, `+${e.amount}`, 'heal');
+          this.pop(e.target!, `ฟื้น HP +${e.amount}${e.source === 'victory' ? ' หลังชนะ' : ''}`, 'heal');
           if (e.target === me) this.healFlash++;
         }
         break;
@@ -201,9 +205,32 @@ export class Game {
   }
   move(sign: 1 | -1) { if (this.mode === 'explore') this.perform(() => { this.run.move(sign); }); }
   turn(d: 1 | -1) { if (this.mode === 'explore') this.perform(() => this.run.turn(d)); }
-  play(i: number) { if (this.mode === 'combat' && this.run.player.deck.hand[i]) this.perform(() => this.run.playCard(i, this.selected), true); }
+  play(i: number) {
+    const card = this.run.player.deck.hand[i];
+    if (card) this.requestCard(card);
+  }
+  requestCard(card: Card) {
+    if (this.mode !== 'combat' || this.run.mode !== 'combat' || this.enemyPhase) return;
+    const { deck, mana } = this.run.player;
+    if (card.cost > mana || !deck.hand.includes(card) || this.pendingCards.some(queued => queued.card === card)) return;
+    this.pendingCards.push({ card, target: this.selected });
+    if (!this.busy) this.playPendingCard();
+  }
+  private playPendingCard(): boolean {
+    const { player } = this.run;
+    let pending: (typeof this.pendingCards)[number] | undefined;
+    while ((pending = this.pendingCards.shift())) {
+      const { card, target } = pending;
+      const index = player.deck.hand.indexOf(card);
+      if (index < 0 || card.cost > player.mana) continue;
+      this.perform(() => this.run.playCard(index, target), true);
+      return true;
+    }
+    return false;
+  }
   endTurn(auto = false) {
     if (this.mode !== 'combat' || this.busy) return;
+    this.pendingCards = [];
     this.enemyPhase = true;
     this.announce(auto ? 'พลังงานหมด จบเทิร์น' : 'ตาของศัตรู', 'foe');
     this.perform(() => this.run.endTurn());
